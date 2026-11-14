@@ -1,0 +1,6 @@
+{
+  "name": "Mentor 360 — Produkt Cyfrowy i Tech English",
+  "description": "Holistyczna platforma mentorska łącząca pełny cykl tworzenia produktów cyfrowych (Dev, UI/UX, Multimedia AI, Biznes, Kariera) z nauką Tech & Business English na poziomie B1–B2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
