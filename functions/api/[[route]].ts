@@ -6,7 +6,7 @@ interface AiBinding {
       max_tokens?: number;
       temperature?: number;
     }
-  ) => Promise<{ response?: string } | string>;
+  ) => Promise<unknown>;
 }
 
 interface Env {
@@ -84,20 +84,40 @@ async function callFreeAi(
   const maxTokens = options?.maxTokens ?? 1100;
   const temperature = options?.temperature ?? 0.5;
 
+  const errors: string[] = [];
+
   // 1. Primary: Cloudflare Workers AI binding (free, fast, edge-native, no API key needed)
   if (env.AI && typeof env.AI.run === "function") {
-    try {
-      const cfRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-        messages,
-        max_tokens: maxTokens,
-        temperature,
-      });
-      const text = typeof cfRes === "string" ? cfRes : cfRes?.response;
-      if (text && text.trim()) {
-        return text.trim();
+    const cfModels = [
+      "@cf/meta/llama-3.1-8b-instruct-fast",
+      "@cf/meta/llama-3.2-3b-instruct",
+      "@cf/meta/llama-3-8b-instruct",
+      "@cf/meta/llama-3.1-8b-instruct",
+    ];
+    for (const model of cfModels) {
+      try {
+        const cfRes = (await env.AI.run(model, {
+          messages,
+          max_tokens: maxTokens,
+          temperature,
+        })) as
+          | string
+          | {
+              response?: string;
+              choices?: Array<{ message?: { content?: string } }>;
+            };
+        const text =
+          typeof cfRes === "string"
+            ? cfRes
+            : cfRes?.response || cfRes?.choices?.[0]?.message?.content;
+        if (text && text.trim()) {
+          return text.trim();
+        }
+      } catch (cfErr) {
+        const msg = cfErr instanceof Error ? cfErr.message : String(cfErr);
+        errors.push(`${model}: ${msg}`);
+        console.error(`Cloudflare Workers AI (${model}) error:`, cfErr);
       }
-    } catch (cfErr) {
-      console.error("Cloudflare Workers AI error, trying free fallback:", cfErr);
     }
   }
 
@@ -120,12 +140,17 @@ async function callFreeAi(
       if (content && content.trim()) {
         return content.trim();
       }
+    } else {
+      errors.push(`pollinations: HTTP ${res.status}`);
     }
   } catch (pollErr) {
+    errors.push(`pollinations: ${pollErr instanceof Error ? pollErr.message : String(pollErr)}`);
     console.error("Pollinations fallback error:", pollErr);
   }
 
-  throw new Error("Darmowy silnik AI chwilowo niedostępny. Spróbuj ponownie za moment.");
+  throw new Error(
+    `Darmowy silnik AI chwilowo niedostępny (${errors[0] || "brak odpowiedzi"}). Spróbuj ponownie za moment.`
+  );
 }
 
 export const onRequestOptions: PagesFunction = async () => {
