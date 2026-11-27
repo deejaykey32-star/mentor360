@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ExternalLink, Play, Search, Youtube } from "lucide-react";
 import {
   getTotalCatalogVideoCount,

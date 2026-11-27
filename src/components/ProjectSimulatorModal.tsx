@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Check, Copy, Layers, Loader2, Sparkles, X } from "lucide-react";
 import { SpeakButton } from "../hooks/useAiTts";
 import { ProjectSimulatorState, StageLesson } from "../types/mentor";

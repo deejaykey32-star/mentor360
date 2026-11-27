@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ChevronDown, ChevronUp, Moon, Square, Sun, Volume2 } from "lucide-react";
 import { CEFR_LEVELS } from "../data/cefrCurriculum";
-import { TtsVoice, useAiTts } from "../hooks/useAiTts";
-import { CefrLevel } from "../types/mentor";
+import { type TtsVoice, useAiTts } from "../hooks/useAiTts";
+import type { CefrLevel } from "../types/mentor";
 
 interface WorkspaceToolbarProps {
   cefrLevel: CefrLevel;

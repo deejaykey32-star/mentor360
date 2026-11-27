@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Layers, Timer, X } from "lucide-react";
 import { CefrCourseView } from "./components/CefrCourseView";
 import { CoursesCatalogView } from "./components/CoursesCatalogView";

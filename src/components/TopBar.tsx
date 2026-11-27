@@ -1,4 +1,3 @@
-import React from "react";
 import { Flame, Layers, Menu, Moon, Sun } from "lucide-react";
 import { CEFR_ORDER } from "../data/cefrCurriculum";
 import { AppSectionId, CefrLevel } from "../types/mentor";

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BookOpen, Check, Plus, Search, Trash2 } from "lucide-react";
 import { CEFR_ORDER, CEFR_VOCAB_BANK } from "../data/cefrCurriculum";
 import { SpeakButton } from "../hooks/useAiTts";
