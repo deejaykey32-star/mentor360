@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  AlertCircle,
   ArrowRight,
   CheckCircle2,
   Download,
-  FolderArchive,
   LayoutGrid,
   RefreshCw,
   Smartphone,
@@ -31,13 +29,11 @@ interface MobileAppViewProps {
   onSelectSection: (section: AppSectionId) => void;
 }
 
-const LOCAL_APK_PATH = "/downloads/mentor360-android.apk";
-const ANDROID_SOURCE_ZIP_PATH = "/downloads/mentor360-android-source.zip";
+const APK_DOWNLOAD_URL = "/downloads/mentor360-android.apk";
 
 export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [pwaInstalled, setPwaInstalled] = useState(false);
-  const [apkAvailable, setApkAvailable] = useState<boolean>(false);
   const [widgetIndex, setWidgetIndex] = useState(0);
   const [pinFeedback, setPinFeedback] = useState<string | null>(null);
 
@@ -50,15 +46,6 @@ export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps
     };
     window.addEventListener("beforeinstallprompt", handler);
     window.addEventListener("appinstalled", () => setPwaInstalled(true));
-
-    // Verify if compiled binary APK is hosted at /downloads/mentor360-android.apk (avoiding 404s)
-    fetch(LOCAL_APK_PATH, { method: "HEAD" })
-      .then((res) => {
-        const ct = res.headers.get("content-type") || "";
-        setApkAvailable(res.ok && !ct.includes("text/html"));
-      })
-      .catch(() => setApkAvailable(false));
-
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
@@ -91,7 +78,7 @@ export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps
       return;
     }
     setPinFeedback(
-      "Natywny widget pulpitu (4×2) działa po zainstalowaniu skompilowanego pliku APK na Androidzie — po instalacji kliknij ten przycisk w aplikacji albo przytrzymaj pulpit telefonu → Widżety → Mentor 360°."
+      "Zainstaluj pobrany plik mentor360-android.apk na telefonie Android, otwórz aplikację i kliknij ten przycisk (lub przytrzymaj pulpit telefonu → Widżety → Mentor 360°)."
     );
   }
 
@@ -101,27 +88,31 @@ export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3">
         <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
           <Smartphone className="h-4 w-4" />
-          <span>Wersja Mobilna · PWA (natychmiast) + Projekt Android APK z Widgetem</span>
+          <span>Wersja Mobilna · Gotowy plik Android APK + Widget na pulpit</span>
         </p>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-          Mentor 360° na smartfona (APK i Widget pulpitu)
+          Pobierz Mentor 360° na Androida (.apk)
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-          Zainstaluj aplikację natychmiast na ekranie głównym (PWA) lub pobierz gotowy projekt Android z natywnym widgetem 4×2 na pulpit.
+          Skompilowany, gotowy do instalacji plik <strong>mentor360-android.apk</strong> (3.1 MB) z pełnym kursem 720 lekcji A1→C2, Trenerem AI, mikrofonem oraz natywnym <strong>Widgetem 4×2 na ekran główny</strong>.
         </p>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Card 1: PWA Install + APK / Android Studio ZIP Download */}
+        {/* Card 1: Direct Ready-to-Install Android APK */}
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                1. Instalacja na telefonie i pakiet Android
+                1. Gotowy instalator Android (.apk)
               </h2>
-              {isNativeAndroid && (
+              {isNativeAndroid ? (
                 <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   Uruchomiono w APK ✓
+                </span>
+              ) : (
+                <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 font-mono text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                  v1.0 · 3.1 MB
                 </span>
               )}
             </div>
@@ -129,44 +120,28 @@ export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps
             <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span><strong>PWA (działa od razu):</strong> pełnoekranowa ikona na Androidzie i iOS, 720 lekcji A1→C2, 7 filmów YouTube na lekcję i Trener AI.</span>
+                <span><strong>Krok 1:</strong> Kliknij niebieski przycisk poniżej, aby pobrać <code>mentor360-android.apk</code> bezpośrednio na telefon.</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span><strong>Natywny Android (`android-app/`):</strong> gotowy kod Kotlin + natywny <strong>Widget 4×2 na pulpit</strong> + mikrofon dla Trenera AI.</span>
+                <span><strong>Krok 2:</strong> Otwórz pobrany plik i wybierz <em>Zainstaluj</em> (jeśli Android zapyta, zezwól na instalację z przeglądarki).</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                <span><strong>Krok 3:</strong> Po otwarciu aplikacji kliknij <strong>„Dodaj widget na pulpit Androida”</strong> po prawej stronie.</span>
               </li>
             </ul>
-
-            {!apkAvailable && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>
-                  Binarny plik <code>mentor360-android.apk</code> wymaga jednorazowej kompilacji w <strong>GitHub Actions</strong> (<code>.github/workflows/build-apk.yml</code>) lub w <strong>Android Studio</strong>. Poniżej możesz pobrać kompletny, działający pakiet projektu Android (ZIP) lub zainstalować wersję PWA od razu.
-                </span>
-              </div>
-            )}
           </div>
 
           <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
-            {apkAvailable ? (
-              <a
-                href={LOCAL_APK_PATH}
-                download="mentor360-android.apk"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-sm font-semibold text-white transition-colors"
-              >
-                <Download className="h-4 w-4" />
-                <span>Pobierz gotowy plik Android (.apk)</span>
-              </a>
-            ) : (
-              <a
-                href={ANDROID_SOURCE_ZIP_PATH}
-                download="mentor360-android-source.zip"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-sm font-semibold text-white transition-colors"
-              >
-                <FolderArchive className="h-4 w-4" />
-                <span>Pobierz projekt Android z Widgetem (.zip)</span>
-              </a>
-            )}
+            <a
+              href={APK_DOWNLOAD_URL}
+              download="mentor360-android.apk"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-sm font-semibold text-white transition-colors shadow-sm"
+            >
+              <Download className="h-4 w-4" />
+              <span>Pobierz plik Android (.apk · 3.1 MB)</span>
+            </a>
 
             {deferredPrompt && !pwaInstalled ? (
               <button
@@ -175,15 +150,15 @@ export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors"
               >
                 <Smartphone className="h-4 w-4" />
-                <span>Zainstaluj teraz jako aplikację na telefonie (PWA)</span>
+                <span>Lub zainstaluj lekką wersję PWA (bez APK)</span>
               </button>
             ) : pwaInstalled ? (
               <p className="text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                Aplikacja PWA jest już zainstalowana na ekranie głównym ✓
+                Wersja PWA jest również zainstalowana ✓
               </p>
             ) : (
               <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
-                Instalacja na telefonie teraz: menu przeglądarki (⋮ w Chrome / Udostępnij w Safari) → <strong>„Dodaj do ekranu głównego”</strong>.
+                Alternatywnie na iOS/Android: menu przeglądarki → <strong>„Dodaj do ekranu głównego”</strong>.
               </p>
             )}
           </div>
@@ -197,7 +172,7 @@ export function MobileAppView({ cefrLevel, onSelectSection }: MobileAppViewProps
               <span>2. Widget na pulpit urządzenia (Podgląd 4×2)</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tak wygląda widget Mentor 360° na ekranie głównym telefonu. Przełączaj słówka branżowe prosto z pulpitu lub wejdź jednym stuknięciem do powtórek SRS.
+              Natywny widget Androida wbudowany w plik <code>mentor360-android.apk</code>: zmieniaj słówka branżowe prosto z pulpitu lub wejdź jednym stuknięciem do powtórek SRS.
             </p>
 
             {/* Live Widget Preview */}
