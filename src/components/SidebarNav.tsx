@@ -13,6 +13,7 @@ import {
   Mic,
   PenLine,
   Scale,
+  Smartphone,
   X,
   Youtube,
 } from "lucide-react";
@@ -53,6 +54,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "five-sentences", label: "5 zdań dziennie", icon: PenLine, group: "Pisanie i Akademia 360°" },
   { id: "academy", label: "Akademia 7 Etapów", icon: Layers, group: "Pisanie i Akademia 360°" },
   { id: "courses", label: "Kursy YouTube", icon: Youtube, group: "Pisanie i Akademia 360°" },
+  { id: "mobile-app", label: "Android APK i Widget", icon: Smartphone, group: "Pisanie i Akademia 360°" },
 ];
 
 export function SidebarNav({

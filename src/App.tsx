@@ -6,6 +6,7 @@ import { DashboardView } from "./components/DashboardView";
 import { FiveSentencesView } from "./components/FiveSentencesView";
 import { GlossaryView } from "./components/GlossaryView";
 import { MentorChatView } from "./components/MentorChatView";
+import { MobileAppView } from "./components/MobileAppView";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ProjectSimulatorModal } from "./components/ProjectSimulatorModal";
 import { ShadowingView } from "./components/ShadowingView";
@@ -58,7 +59,26 @@ export default function App() {
     return saved === "light" ? "light" : "dark";
   });
 
-  const [activeSection, setActiveSection] = useState<AppSectionId>("dashboard");
+  const [activeSection, setActiveSection] = useState<AppSectionId>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sec = params.get("section") as AppSectionId | null;
+    const allowed: AppSectionId[] = [
+      "dashboard",
+      "cefr-course",
+      "circle",
+      "academy",
+      "shadowing",
+      "three-listen",
+      "srs-review",
+      "glossary",
+      "grammar",
+      "five-sentences",
+      "courses",
+      "mentor",
+      "mobile-app",
+    ];
+    return sec && allowed.includes(sec) ? sec : "dashboard";
+  });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [activeStageId, setActiveStageId] = useState<string>(STAGES_CURRICULUM[0].id);
 
@@ -409,6 +429,15 @@ export default function App() {
                 <MentorChatView
                   cefrLevel={cefrLevel}
                   activeStageTitle={`Poziom ${cefrLevel} · Etap ${activeStage.stageNumber}: ${activeStage.title}`}
+                />
+              </div>
+            )}
+
+            {activeSection === "mobile-app" && (
+              <div className="flex-1">
+                <MobileAppView
+                  cefrLevel={cefrLevel}
+                  onSelectSection={handleSelectSection}
                 />
               </div>
             )}

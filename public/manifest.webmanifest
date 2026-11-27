@@ -1,0 +1,36 @@
+{
+  "name": "Mentor 360° — Angielski Branżowy A1→C2",
+  "short_name": "Mentor360°",
+  "description": "720 lekcji angielskiego branżowego A1→C2 z 7 filmami YouTube na lekcję, Trenerem AI, Shadowingiem i powtórkami SRS.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kurs A1→C2 (720 lekcji)",
+      "short_name": "Kurs",
+      "url": "/?section=cefr-course"
+    },
+    {
+      "name": "Powtórki SRS",
+      "short_name": "SRS",
+      "url": "/?section=srs-review"
+    },
+    {
+      "name": "Shadowing",
+      "short_name": "Mów",
+      "url": "/?section=shadowing"
+    }
+  ]
+}

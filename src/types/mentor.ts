@@ -21,7 +21,8 @@ export type AppSectionId =
   | "grammar"
   | "five-sentences"
   | "courses"
-  | "mentor";
+  | "mentor"
+  | "mobile-app";
 
 export type PerspectiveKey = "dev" | "artist" | "business" | "recruiter";
 
