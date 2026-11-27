@@ -222,6 +222,35 @@ export interface SrsCardProgress {
   wrongCount: number;
 }
 
+export interface CefrLesson {
+  id: string;
+  lessonNumber: number;
+  level: CefrLevel;
+  domain: IndustryDomain;
+  titlePl: string;
+  durationMin: number;
+  goalPl: string;
+  keyWords: Array<{
+    en: string;
+    phonetic: string;
+    pl: string;
+    exampleEn: string;
+  }>;
+  dialogue: Array<{
+    speaker: string;
+    en: string;
+    pl: string;
+  }>;
+  checkQuestion: {
+    promptEn: string;
+    options: string[];
+    correctIndex: number;
+    explanationPl: string;
+  };
+  practiceTaskPl: string;
+  sampleAnswerEn: string;
+}
+
 export interface YouTubeClozeExercise {
   id: string;
   gapNumber: number;

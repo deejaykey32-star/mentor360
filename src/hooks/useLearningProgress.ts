@@ -6,6 +6,7 @@ const KEYS = {
   ACTIVITY: "mentor360_daily_activity",
   SRS: "mentor360_srs_cards",
   COMPLETED_GRAMMAR: "mentor360_completed_grammar",
+  COMPLETED_LESSONS: "mentor360_completed_lessons",
 };
 
 interface DayActivity {
@@ -64,6 +65,10 @@ export function useLearningProgress() {
     loadJson<string[]>(KEYS.COMPLETED_GRAMMAR, [])
   );
 
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() =>
+    loadJson<string[]>(KEYS.COMPLETED_LESSONS, [])
+  );
+
   useEffect(() => {
     localStorage.setItem(KEYS.LEVEL, cefrLevel);
   }, [cefrLevel]);
@@ -79,6 +84,10 @@ export function useLearningProgress() {
   useEffect(() => {
     localStorage.setItem(KEYS.COMPLETED_GRAMMAR, JSON.stringify(completedGrammarIds));
   }, [completedGrammarIds]);
+
+  useEffect(() => {
+    localStorage.setItem(KEYS.COMPLETED_LESSONS, JSON.stringify(completedLessonIds));
+  }, [completedLessonIds]);
 
   const today = getTodayIso();
   const todayActivity: DayActivity = activityByDate[today] || {
@@ -162,6 +171,20 @@ export function useLearningProgress() {
     [logActivity]
   );
 
+  const toggleLessonCompleted = useCallback(
+    (lessonId: string, durationMin = 10) => {
+      setCompletedLessonIds((prev) => {
+        const exists = prev.includes(lessonId);
+        if (!exists) {
+          logActivity({ xp: 25, minutes: Math.min(15, durationMin) });
+          return [...prev, lessonId];
+        }
+        return prev.filter((id) => id !== lessonId);
+      });
+    },
+    [logActivity]
+  );
+
   const streakDays = useMemo(() => {
     let count = 0;
     let cursor = getTodayIso();
@@ -197,8 +220,10 @@ export function useLearningProgress() {
     srsMap,
     masteredSrsCount,
     completedGrammarIds,
+    completedLessonIds,
     logActivity,
     gradeSrsCard,
     markGrammarCompleted,
+    toggleLessonCompleted,
   };
 }

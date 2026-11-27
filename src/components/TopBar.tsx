@@ -1,6 +1,6 @@
 import { Flame, Layers, Menu, Moon, Sun } from "lucide-react";
 import { CEFR_ORDER } from "../data/cefrCurriculum";
-import { AppSectionId, CefrLevel } from "../types/mentor";
+import type { AppSectionId, CefrLevel } from "../types/mentor";
 
 export type AppView = AppSectionId;
 
@@ -28,9 +28,9 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-6 py-2.5">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-6 py-2.5">
         {/* Left: Mobile Menu + Brand */}
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           <button
             type="button"
             onClick={onToggleMobileNav}
@@ -43,21 +43,21 @@ export function TopBar({
           <button
             type="button"
             onClick={() => onSelectSection("dashboard")}
-            className="flex items-center gap-1.5 font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md"
+            className="flex items-center gap-1 font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md"
           >
             <span className="text-indigo-600 dark:text-indigo-400">Mentor</span>
             <span className="text-emerald-600 dark:text-emerald-400">360°</span>
-            <span className="hidden md:inline text-slate-500 dark:text-slate-400 font-medium text-xs sm:text-sm ml-1">
+            <span className="hidden xl:inline text-slate-500 dark:text-slate-400 font-medium text-xs ml-1.5">
               English A1→C2
             </span>
           </button>
         </div>
 
-        {/* Desktop Center: Full CEFR A1-C2 Pills */}
+        {/* Desktop Center (lg+ only so it never collides with brand on phones/tablets) */}
         <div
           role="group"
           aria-label="Wybierz poziom CEFR A1 do C2"
-          className="hidden sm:flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800"
+          className="hidden lg:flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 shrink-0"
         >
           {CEFR_ORDER.map((lvl) => {
             const active = lvl === cefrLevel;
@@ -78,19 +78,23 @@ export function TopBar({
           })}
         </div>
 
-        {/* Right: Mobile compact level + streak + theme + simulator */}
+        {/* Right: Compact Level Select (< lg), Streak, Theme, Simulator */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Mobile Compact CEFR Dropdown */}
-          <label className="sm:hidden inline-flex items-center rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-2 h-10">
+          {/* Mobile & Tablet Compact CEFR Dropdown */}
+          <label className="lg:hidden inline-flex items-center rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-2.5 h-10 sm:h-9">
             <span className="sr-only">Poziom CEFR</span>
             <select
               value={cefrLevel}
               onChange={(e) => onChangeCefrLevel(e.target.value as CefrLevel)}
-              className="bg-transparent text-xs font-bold text-indigo-700 dark:text-indigo-300 focus:outline-none"
+              className="bg-transparent text-xs font-bold text-indigo-700 dark:text-indigo-300 focus:outline-none cursor-pointer"
             >
               {CEFR_ORDER.map((lvl) => (
-                <option key={lvl} value={lvl} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                  {lvl}
+                <option
+                  key={lvl}
+                  value={lvl}
+                  className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                >
+                  Poziom {lvl}
                 </option>
               ))}
             </select>

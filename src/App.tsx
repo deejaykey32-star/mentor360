@@ -71,9 +71,11 @@ export default function App() {
     srsMap,
     masteredSrsCount,
     completedGrammarIds,
+    completedLessonIds,
     logActivity,
     gradeSrsCard,
     markGrammarCompleted,
+    toggleLessonCompleted,
   } = useLearningProgress();
 
   // Floating 30-minute Circle step timer (LangEduDei style)
@@ -288,18 +290,21 @@ export default function App() {
                 onStartCircleStep={handleStartCircleStep}
                 masteredWordsCount={totalMasteredWords}
                 completedStagesCount={completedStages.length}
+                completedLessonIds={completedLessonIds}
               />
             )}
 
             {(activeSection === "cefr-course" || activeSection === "grammar") && (
               <CefrCourseView
-                initialTab={activeSection === "grammar" ? "grammar" : "vocab"}
+                initialTab={activeSection === "grammar" ? "grammar" : "lessons"}
                 cefrLevel={cefrLevel}
                 onChangeCefrLevel={setCefrLevel}
                 savedWordSet={savedWordSet}
                 onSaveVocab={handleSaveVocab}
                 completedGrammarIds={completedGrammarIds}
                 onMarkGrammarCompleted={markGrammarCompleted}
+                completedLessonIds={completedLessonIds}
+                onToggleLessonCompleted={toggleLessonCompleted}
               />
             )}
 

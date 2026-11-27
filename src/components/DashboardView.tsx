@@ -14,7 +14,8 @@ import {
   Trophy,
 } from "lucide-react";
 import { CEFR_LEVELS, CEFR_ORDER, CIRCLE_STEPS } from "../data/cefrCurriculum";
-import { AppSectionId, CefrLevel, CircleStepDef } from "../types/mentor";
+import { CEFR_LESSONS_PATH } from "../data/cefrLessons";
+import type { AppSectionId, CefrLevel, CircleStepDef } from "../types/mentor";
 
 interface DashboardViewProps {
   mode: "dashboard" | "circle";
@@ -29,6 +30,7 @@ interface DashboardViewProps {
   onStartCircleStep: (step: CircleStepDef) => void;
   masteredWordsCount: number;
   completedStagesCount: number;
+  completedLessonIds: string[];
 }
 
 export function DashboardView({
@@ -44,9 +46,12 @@ export function DashboardView({
   onStartCircleStep,
   masteredWordsCount,
   completedStagesCount,
+  completedLessonIds,
 }: DashboardViewProps) {
   const currentMeta = CEFR_LEVELS[cefrLevel];
   const circlePct = Math.round((completedCircleSteps.length / CIRCLE_STEPS.length) * 100);
+  const nextLesson =
+    CEFR_LESSONS_PATH.find((l) => !completedLessonIds.includes(l.id)) || CEFR_LESSONS_PATH[0];
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 py-6 space-y-6">
@@ -105,6 +110,32 @@ export function DashboardView({
           </div>
         </div>
       </section>
+
+      {/* Next Lesson Banner (A1 -> C2 Lesson-by-Lesson Scheme) */}
+      {mode === "dashboard" && (
+        <section className="rounded-2xl border border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+              Schemat nauki A1 → C2 ({completedLessonIds.length}/{CEFR_LESSONS_PATH.length} lekcji ukończonych)
+            </p>
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              Następna lekcja: #{nextLesson.lessonNumber} ({nextLesson.level}) — {nextLesson.titlePl}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              {nextLesson.domain} · {nextLesson.durationMin} min · {nextLesson.goalPl}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectSection("cefr-course")}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0"
+          >
+            <GraduationCap className="h-4 w-4" />
+            <span>Otwórz lekcję #{nextLesson.lessonNumber}</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </section>
+      )}
 
       {/* 30-Minute Daily Circle Section (Prominent on both Dashboard and Circle view) */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
