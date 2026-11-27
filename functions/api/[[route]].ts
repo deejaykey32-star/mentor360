@@ -5,6 +5,13 @@ interface Env {
   [key: string]: unknown;
 }
 
+interface PagesContext<E = Env> {
+  request: Request;
+  env: E;
+}
+
+type PagesFunction<E = Env> = (context: PagesContext<E>) => Response | Promise<Response>;
+
 const MENTOR_SYSTEM_INSTRUCTION = `Jesteś holistycznym Mentorem Technologicznym, Kreatywnym oraz Nauczycielem Języka Angielskiego (specjalizacja: Tech & Business English na pełnej ścieżce CEFR A1 -> C2) w akademii "360° AI Product & Game Creator".
 Prowadzisz użytkownika przez naukę języka angielskiego od A1 do C2 z naciskiem na słownictwo branżowe (IT, Gamedev, UI/UX, AI, Biznes, DevOps, Kariera) oraz 7 etapów cyklu życia produktu cyfrowego:
 1. Klient, Soft Skills i Tworzenie Briefu
