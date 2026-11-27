@@ -11,9 +11,11 @@
         android:id="@+id/widget_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mentor 360° · B1 · Biznes"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Krzywa pamięci · Krok 1/5 (1d)"
         android:textColor="#818CF8"
-        android:textSize="11sp"
+        android:textSize="10sp"
         android:textStyle="bold" />
 
     <TextView
@@ -21,27 +23,33 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="scope creep"
         android:textColor="#FFFFFF"
-        android:textSize="20sp"
+        android:textSize="18sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_phonetic"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="/skoup krip/"
         android:textColor="#94A3B8"
-        android:textSize="12sp" />
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/widget_word_pl"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:text="[rozrastanie się zakresu]"
         android:textColor="#34D399"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <LinearLayout
@@ -57,9 +65,9 @@
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:backgroundTint="#1E293B"
-            android:text="Następne ↻"
+            android:text="Powtórz (1d) ↻"
             android:textAllCaps="false"
-            android:textColor="#E2E8F0"
+            android:textColor="#FCA5A5"
             android:textSize="11sp" />
 
         <Button
@@ -67,8 +75,8 @@
             android:layout_width="0dp"
             android:layout_height="34dp"
             android:layout_weight="1"
-            android:backgroundTint="#4F46E5"
-            android:text="Ćwicz SRS →"
+            android:backgroundTint="#059669"
+            android:text="Pamiętam ✓"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="11sp" />

@@ -31,7 +31,8 @@
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="dev.mentor360.app.ACTION_NEXT_WORD" />
+                <action android:name="dev.mentor360.app.ACTION_GRADE_GOOD" />
+                <action android:name="dev.mentor360.app.ACTION_GRADE_AGAIN" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

@@ -95,6 +95,12 @@ class MainActivity : AppCompatActivity() {
         fun isAndroidApp(): Boolean = true
 
         @JavascriptInterface
+        fun syncWidgetQueue(itemsJson: String) {
+            Mentor360WidgetProvider.saveSyncedQueue(this@MainActivity, itemsJson)
+            Mentor360WidgetProvider.refreshAll(this@MainActivity)
+        }
+
+        @JavascriptInterface
         fun requestPinWidget(): Boolean {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val appWidgetManager = AppWidgetManager.getInstance(this@MainActivity)

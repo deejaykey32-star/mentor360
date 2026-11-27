@@ -6,7 +6,7 @@ import { DashboardView } from "./components/DashboardView";
 import { FiveSentencesView } from "./components/FiveSentencesView";
 import { GlossaryView } from "./components/GlossaryView";
 import { MentorChatView } from "./components/MentorChatView";
-import { MobileAppView } from "./components/MobileAppView";
+import { buildEbbinghausWidgetQueue, MobileAppView } from "./components/MobileAppView";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ProjectSimulatorModal } from "./components/ProjectSimulatorModal";
 import { ShadowingView } from "./components/ShadowingView";
@@ -149,6 +149,23 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SIMULATOR, JSON.stringify(simulator));
   }, [simulator]);
+
+  // Automatically sync completed topics & SRS words (Ebbinghaus forgetting curve) to the native Android Home Screen Widget
+  useEffect(() => {
+    const bridge = (
+      window as unknown as {
+        Mentor360Android?: { syncWidgetQueue?: (itemsJson: string) => void };
+      }
+    ).Mentor360Android;
+    if (!bridge?.syncWidgetQueue) return;
+    const queue = buildEbbinghausWidgetQueue(
+      cefrLevel,
+      completedLessonIds,
+      savedVocab,
+      srsMap
+    );
+    bridge.syncWidgetQueue(JSON.stringify(queue));
+  }, [cefrLevel, completedLessonIds, savedVocab, srsMap]);
 
   // Countdown tick for the 30-min circle step timer
   useEffect(() => {
@@ -437,6 +454,10 @@ export default function App() {
               <div className="flex-1">
                 <MobileAppView
                   cefrLevel={cefrLevel}
+                  completedLessonIds={completedLessonIds}
+                  savedVocab={savedVocab}
+                  srsMap={srsMap}
+                  onGradeCard={gradeSrsCard}
                   onSelectSection={handleSelectSection}
                 />
               </div>
