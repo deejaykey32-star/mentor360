@@ -277,11 +277,10 @@ export function VideoTranscriptPane({
           <button
             type="button"
             onClick={() => setShowLessonSettings((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-              showLessonSettings
-                ? "border-indigo-500 bg-indigo-600 text-white"
-                : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-500/60"
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${showLessonSettings
+              ? "border-indigo-500 bg-indigo-600 text-white"
+              : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-500/60"
+              }`}
           >
             <Settings2 className="h-3.5 w-3.5" />
             <span>Ustawienia lekcji (YouTube + Napisy)</span>
@@ -389,22 +388,20 @@ export function VideoTranscriptPane({
             <button
               type="button"
               onClick={() => setVideoLang("pl")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                videoLang === "pl"
-                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-              }`}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${videoLang === "pl"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                }`}
             >
               PL — Zrozumienie koncepcji
             </button>
             <button
               type="button"
               onClick={() => setVideoLang("en")}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                videoLang === "en"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-              }`}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${videoLang === "en"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                }`}
             >
               EN — Zanurzenie w języku
             </button>
@@ -534,11 +531,10 @@ export function VideoTranscriptPane({
                       onSelectCourse(course.id);
                       setPlayerMode("youtube");
                     }}
-                    className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
-                      isSelected
-                        ? "border-indigo-500 bg-indigo-600 text-white"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-indigo-500/50"
-                    }`}
+                    className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${isSelected
+                      ? "border-indigo-500 bg-indigo-600 text-white"
+                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-indigo-500/50"
+                      }`}
                   >
                     <span className="font-semibold">{course.creator}</span>
                     <span className="mx-1 opacity-70">·</span>
@@ -721,11 +717,10 @@ export function VideoTranscriptPane({
               <div
                 key={seg.id || idx}
                 onClick={() => setActiveSegmentIdx(idx)}
-                className={`rounded-xl border p-3.5 transition-colors cursor-pointer ${
-                  isSelected
-                    ? "border-indigo-500/50 bg-slate-50 dark:bg-slate-950/80"
-                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-700"
-                }`}
+                className={`rounded-xl border p-3.5 transition-colors cursor-pointer ${isSelected
+                  ? "border-indigo-500/50 bg-slate-50 dark:bg-slate-950/80"
+                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-700"
+                  }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
