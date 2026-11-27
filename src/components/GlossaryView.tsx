@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { BookOpen, Check, Plus, Search, Trash2 } from "lucide-react";
 import { CEFR_ORDER, CEFR_VOCAB_BANK } from "../data/cefrCurriculum";
 import { SpeakButton } from "../hooks/useAiTts";
+import { WordVisual } from "./VisualMnemonic";
 import { CefrLevel, SavedVocabEntry, VocabItem } from "../types/mentor";
 
 interface GlossaryViewProps {
@@ -172,22 +173,25 @@ export function GlossaryView({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                        <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                          {entry.level}
-                        </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {entry.domain}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                          {entry.en}
-                        </h2>
-                        <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
-                          {entry.phonetic}
-                        </span>
+                    <div className="flex items-start gap-3 min-w-0">
+                      <WordVisual word={entry.en} domain={entry.domain} size="md" />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                          <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                            {entry.level}
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {entry.domain}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                            {entry.en}
+                          </h2>
+                          <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
+                            {entry.phonetic}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -254,20 +258,23 @@ export function GlossaryView({
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                        {entry.en}
-                      </h2>
-                      {entry.phonetic && (
-                        <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
-                          {entry.phonetic}
-                        </span>
-                      )}
+                  <div className="flex items-start gap-3 min-w-0">
+                    <WordVisual word={entry.en} domain={entry.domain} size="md" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                          {entry.en}
+                        </h2>
+                        {entry.phonetic && (
+                          <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
+                            {entry.phonetic}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {entry.stageTitle}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {entry.stageTitle}
-                    </p>
                   </div>
 
                   <div className="flex items-center gap-1.5">

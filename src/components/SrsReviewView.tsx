@@ -3,6 +3,7 @@ import { Brain, CheckCircle2, Eye, RefreshCw, XCircle } from "lucide-react";
 import { CEFR_ORDER, CEFR_VOCAB_BANK } from "../data/cefrCurriculum";
 import { SpeakButton } from "../hooks/useAiTts";
 import { getTodayIso } from "../hooks/useLearningProgress";
+import { WordVisual } from "./VisualMnemonic";
 import { CefrLevel, SavedVocabEntry, SrsCardProgress } from "../types/mentor";
 
 interface SrsReviewViewProps {
@@ -168,8 +169,9 @@ export function SrsReviewView({
             </span>
           </div>
 
-          {/* Prompt (Polish meaning + context) */}
-          <div className="text-center space-y-2 py-2">
+          {/* Prompt (Visual memory cue + Polish meaning + context) */}
+          <div className="text-center space-y-2.5 py-2 flex flex-col items-center">
+            <WordVisual word={currentCard.en} domain={currentCard.tag.split("·")[1]?.trim()} size="lg" />
             <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">
               Jak powiesz to po angielsku?
             </p>

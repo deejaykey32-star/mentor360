@@ -35,6 +35,7 @@ import {
 import { getLessonIndustryVideos } from "../data/lessonVideos";
 import { SpeakButton } from "../hooks/useAiTts";
 import { LessonAiCoachPanel } from "./LessonAiCoachPanel";
+import { LessonVisualBanner, WordVisual } from "./VisualMnemonic";
 import type { CefrLesson, CefrLevel, IndustryDomain, VocabItem } from "../types/mentor";
 
 interface CefrCourseViewProps {
@@ -183,6 +184,15 @@ export function CefrCourseView({
           </span>
         </div>
 
+        {/* Lesson Visual Mnemonic Banner */}
+        <LessonVisualBanner
+          domain={activeLesson.domain}
+          level={activeLesson.level}
+          lessonNumberInLevel={lessonInLevelNum}
+          titlePl={activeLesson.titlePl}
+          keyWords={activeLesson.keyWords.map((k) => k.en)}
+        />
+
         {/* Lesson Header + Hard & Soft Skill Badges */}
         <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -321,19 +331,22 @@ export function CefrCourseView({
                   key={idx}
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 flex flex-col justify-between gap-2.5"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-display text-base font-bold text-slate-900 dark:text-white">
-                          {kw.en}
-                        </span>
-                        <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
-                          {kw.phonetic}
-                        </span>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <WordVisual word={kw.en} domain={activeLesson.domain} size="md" />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-display text-base font-bold text-slate-900 dark:text-white">
+                            {kw.en}
+                          </span>
+                          <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
+                            {kw.phonetic}
+                          </span>
+                        </div>
+                        <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                          [{kw.pl}]
+                        </p>
                       </div>
-                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                        [{kw.pl}]
-                      </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <SpeakButton
@@ -870,8 +883,9 @@ export function CefrCourseView({
                       )}
                     </div>
 
-                    <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
-                      {lesson.titlePl}
+                    <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug flex items-center gap-2.5">
+                      <WordVisual word={lesson.keyWords[0]?.en || lesson.domain} domain={lesson.domain} size="sm" />
+                      <span>{lesson.titlePl}</span>
                     </h3>
 
                     <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-0.5">
@@ -942,26 +956,29 @@ export function CefrCourseView({
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                            {item.level}
-                          </span>
-                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                            {item.domain}
-                          </span>
+                      <div className="flex items-start gap-3 min-w-0">
+                        <WordVisual word={item.en} domain={item.domain} size="md" />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                              {item.level}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              {item.domain}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                              {item.en}
+                            </h2>
+                            <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
+                              {item.phonetic}
+                            </span>
+                          </div>
+                          <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                            [{item.pl}]
+                          </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                          <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                            {item.en}
-                          </h2>
-                          <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
-                            {item.phonetic}
-                          </span>
-                        </div>
-                        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                          [{item.pl}]
-                        </p>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
