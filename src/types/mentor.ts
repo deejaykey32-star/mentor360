@@ -222,6 +222,31 @@ export interface SrsCardProgress {
   wrongCount: number;
 }
 
+export interface LessonVideoItem {
+  domain: IndustryDomain;
+  title: string;
+  creator: string;
+  embedUrl: string;
+  watchUrl: string;
+  durationLabel: string;
+  skillFocusPl: string;
+  cefrWatchTipPl: string;
+}
+
+export interface LessonQuizQuestion {
+  promptEn: string;
+  options: string[];
+  correctIndex: number;
+  explanationPl: string;
+}
+
+export interface LessonVocabCloze {
+  sentenceWithBlank: string;
+  correctWord: string;
+  options: string[];
+  explanationPl: string;
+}
+
 export interface CefrLesson {
   id: string;
   lessonNumber: number;
@@ -230,6 +255,8 @@ export interface CefrLesson {
   titlePl: string;
   durationMin: number;
   goalPl: string;
+  hardSkillPl: string;
+  softSkillPl: string;
   keyWords: Array<{
     en: string;
     phonetic: string;
@@ -241,12 +268,8 @@ export interface CefrLesson {
     en: string;
     pl: string;
   }>;
-  checkQuestion: {
-    promptEn: string;
-    options: string[];
-    correctIndex: number;
-    explanationPl: string;
-  };
+  comprehensionQuestions: LessonQuizQuestion[];
+  vocabCloze: LessonVocabCloze[];
   practiceTaskPl: string;
   sampleAnswerEn: string;
 }

@@ -1,639 +1,344 @@
-import type { CefrLesson } from "../types/mentor";
+import type { CefrLesson, CefrLevel, IndustryDomain } from "../types/mentor";
+import { CEFR_VOCAB_BANK } from "./cefrCurriculum";
+import { LESSONS_A1_A2 } from "./lessonsA1A2";
+import { LESSONS_B1_B2 } from "./lessonsB1B2";
+import { LESSONS_C1_C2 } from "./lessonsC1C2";
+
+export const LESSONS_PER_LEVEL = 120;
+export const TOTAL_LESSONS_COUNT = LESSONS_PER_LEVEL * 6; // 720 lessons A1 -> C2
+
+export interface LevelModuleMeta {
+  moduleNumber: number; // 1..12
+  titlePl: string;
+  domain: IndustryDomain;
+  fromLessonInLevel: number;
+  toLessonInLevel: number;
+}
+
+export const LEVEL_MODULES: LevelModuleMeta[] = [
+  { moduleNumber: 1, titlePl: "Fundamenty i Komunikacja Branżowa", domain: "Biznes & Klient", fromLessonInLevel: 1, toLessonInLevel: 10 },
+  { moduleNumber: 2, titlePl: "IT & Kodowanie: Architektura i Praktyka", domain: "IT & Kodowanie", fromLessonInLevel: 11, toLessonInLevel: 20 },
+  { moduleNumber: 3, titlePl: "Gamedev & 3D: Produkcja, Grafika i Silniki", domain: "Gamedev & 3D", fromLessonInLevel: 21, toLessonInLevel: 30 },
+  { moduleNumber: 4, titlePl: "UI/UX & Produkt: Badania, Design Systemy i Mobile", domain: "UI/UX & Produkt", fromLessonInLevel: 31, toLessonInLevel: 40 },
+  { moduleNumber: 5, titlePl: "Biznes & Klient: Wyceny, Umowy i Negocjacje", domain: "Biznes & Klient", fromLessonInLevel: 41, toLessonInLevel: 50 },
+  { moduleNumber: 6, titlePl: "AI & Prompty: Inżynieria Kontekstu i Automatyzacja", domain: "AI & Prompty", fromLessonInLevel: 51, toLessonInLevel: 60 },
+  { moduleNumber: 7, titlePl: "Bezpieczeństwo & DevOps: Chmura, CI/CD i Audyt", domain: "Bezpieczeństwo & DevOps", fromLessonInLevel: 61, toLessonInLevel: 70 },
+  { moduleNumber: 8, titlePl: "Kariera & CV: Portfolio, Rekrutacja i Leadership", domain: "Kariera & CV", fromLessonInLevel: 71, toLessonInLevel: 80 },
+  { moduleNumber: 9, titlePl: "Soft Skills: Spotkania, Asertywność i Zespół", domain: "Biznes & Klient", fromLessonInLevel: 81, toLessonInLevel: 90 },
+  { moduleNumber: 10, titlePl: "Laboratorium Filmów YouTube (Listening & Notes)", domain: "IT & Kodowanie", fromLessonInLevel: 91, toLessonInLevel: 100 },
+  { moduleNumber: 11, titlePl: "Studia Przypadków (Case Labs: 7 Branż)", domain: "UI/UX & Produkt", fromLessonInLevel: 101, toLessonInLevel: 110 },
+  { moduleNumber: 12, titlePl: "Projekt Końcowy, Egzamin i Awans CEFR", domain: "Kariera & CV", fromLessonInLevel: 111, toLessonInLevel: 120 },
+];
+
+const MODULE_SUBTOPICS: Record<number, Array<{ topicPl: string; hardPl: string; softPl: string; scenarioEn: string }>> = {
+  2: [
+    { topicPl: "Zmienne, typy i czytanie dokumentacji", hardPl: "Typy danych i składnia TypeScript", softPl: "Samodzielne czytanie dokumentacji EN", scenarioEn: "explaining data types in code review" },
+    { topicPl: "Komponenty wielokrotnego użytku i props", hardPl: "Architektura komponentów React", softPl: "Wspólne nazewnictwo z zespołem UI", scenarioEn: "reviewing reusable React components" },
+    { topicPl: "Zarządzanie stanem i przepływ danych", hardPl: "Hooki stanu i synchronizacja danych", softPl: "Jasne opisywanie logiki biznesowej", scenarioEn: "discussing clean state management" },
+    { topicPl: "Pętle asynchroniczne i obsługa API", hardPl: "Async/await, fetch i obsługa błędów HTTP", softPl: "Spokojne raportowanie problemów z API", scenarioEn: "handling async API timeouts" },
+    { topicPl: "Debugowanie logów i przypadki brzegowe", hardPl: "Analiza stack trace i edge cases", softPl: "Rzeczowa komunikacja podczas awarii", scenarioEn: "debugging edge cases before release" },
+    { topicPl: "Testy jednostkowe i integracyjne", hardPl: "Unit tests i regresja", softPl: "Dbanie o jakość pracy całego zespołu", scenarioEn: "writing automated tests for core flows" },
+    { topicPl: "Optymalizacja wydajności i profilowanie", hardPl: "Profiling, bundle size i lazy loading", softPl: "Argumentacja oparta na pomiarach", scenarioEn: "removing a performance bottleneck" },
+    { topicPl: "Backend Express i funkcje Edge Serverless", hardPl: "REST API, middleware i Workers", softPl: "Tłumaczenie architektury biznesowi", scenarioEn: "deploying serverless edge endpoints" },
+    { topicPl: "Aplikacje mobilne i cross-platform", hardPl: "React Native / PWA / responsywność", softPl: "Empatia wobec użytkownika na telefonie", scenarioEn: "optimizing cross-platform mobile UX" },
+    { topicPl: "Refaktoryzacja i przegląd kodu (Code Review)", hardPl: "Clean code, decoupling i dług techniczny", softPl: "Konstruktywny, uprzejmy feedback w PR", scenarioEn: "delivering helpful code review comments" },
+  ],
+  3: [
+    { topicPl: "Pętla gry (Game Loop) i sterowanie postacią", hardPl: "Delta time, input i fizyka ruchu", softPl: "Proste tłumaczenie mechanik graczom", scenarioEn: "tuning character movement feel" },
+    { topicPl: "Modelowanie 3D i optymalizacja siatki (Polycount)", hardPl: "Low-poly, retopologia i eksport glTF", softPl: "Współpraca grafika 3D z programistą", scenarioEn: "reducing 3D mesh polycount for WebGL" },
+    { topicPl: "Materiały PBR: albedo, roughness i normal maps", hardPl: "Workflow PBR w Blender/Unity/Godot", softPl: "Uzgadnianie stylu artystycznego (art direction)", scenarioEn: "reviewing PBR textures under dynamic light" },
+    { topicPl: "Oświetlenie sceny, cienie i klimat", hardPl: "Rim lighting, baked vs real-time light", softPl: "Dawanie konkretnego feedbacku wizualnego", scenarioEn: "balancing lighting within frame budget" },
+    { topicPl: "Animacje 2D/3D, sprite sheets i maszyny stanów", hardPl: "Rive, keyframes i blending animacji", softPl: "Koordynacja harmonogramu produkcji", scenarioEn: "integrating smooth character animations" },
+    { topicPl: "Udźwiękowienie gry: SFX i bezszwowe pętle audio", hardPl: "Seamless loops, mastering bez clippingu", softPl: "Budowanie emocji przez dźwięk", scenarioEn: "prompting clean ambient audio loops" },
+    { topicPl: "Projektowanie poziomów i prowadzenie gracza", hardPl: "Level design, pacing i safe-zones", softPl: "Obserwacja playtesterów bez podpowiadania", scenarioEn: "iterating level flow after playtesting" },
+    { topicPl: "HUD i interfejs gry na małych ekranach", hardPl: "Czytelny HUD i 70% wolnego pola widzenia", softPl: "Redukcja przeciążenia informacyjnego", scenarioEn: "simplifying an RPG inventory HUD" },
+    { topicPl: "Budżet klatki 16ms i optymalizacja 60 FPS", hardPl: "Frame budget, draw calls i kompresja Draco", softPl: "Świadome kompromisy jakość vs płynność", scenarioEn: "hitting steady 60 FPS on mobile" },
+    { topicPl: "Vertical Slice i pitch gry dla wydawcy", hardPl: "Prototyp przekrojowy i eksport multi-platform", softPl: "Przekonująca prezentacja wizji gry", scenarioEn: "pitching a playable vertical slice" },
+  ],
+  4: [
+    { topicPl: "Architektura informacji i mapa ekranów", hardPl: "User flow, sitemap i priorytety treści", softPl: "Słuchanie potrzeb użytkownika przed rysowaniem", scenarioEn: "mapping a frictionless signup flow" },
+    { topicPl: "Wireframing i szybkie testy makiet", hardPl: "Low-fidelity wireframes w Figmie", softPl: "Otwartość na wczesne odrzucenie słabego pomysłu", scenarioEn: "validating wireframes with early users" },
+    { topicPl: "Hierarchia wizualna, typografia i whitespace", hardPl: "Skala czcionek, siatka 8px i focal point", softPl: "Klarowne uzasadnianie wyborów estetycznych", scenarioEn: "improving visual hierarchy on a landing page" },
+    { topicPl: "Tryb ciemny (Dark Mode) i kontrast WCAG AA", hardPl: "Dostępność cyfrowa i bezpieczne palety", softPl: "Projektowanie włączające (inclusive design)", scenarioEn: "auditing dark mode contrast for accessibility" },
+    { topicPl: "Design System i tokeny projektowe", hardPl: "Design tokens, warianty i stany komponentów", softPl: "Ułatwianie pracy programistom (handoff)", scenarioEn: "syncing Figma design tokens with Tailwind" },
+    { topicPl: "Ergonomia smartfona i strefa kciuka", hardPl: "Dolna nawigacja, pola 48px i zero overflow", softPl: "Empatia dla nauki w ruchu (one-handed UX)", scenarioEn: "redesigning navigation for one-handed phone use" },
+    { topicPl: "Obciążenie poznawcze i stopniowe odsłanianie", hardPl: "Cognitive load i progressive disclosure", softPl: "Odwaga do usuwania zbędnych widżetów", scenarioEn: "reducing cognitive load on a busy dashboard" },
+    { topicPl: "Onboarding i Time to Value", hardPl: "Pierwsze 30 sekund użytkownika w aplikacji", softPl: "Budowanie zaufania od pierwszego kliknięcia", scenarioEn: "cutting time to value in onboarding" },
+    { topicPl: "Badania użyteczności i analiza drop-off", hardPl: "Usability testing i lejki konwersji", softPl: "Zadawanie otwartych pytań bez sugerowania", scenarioEn: "analyzing user drop-off after testing" },
+    { topicPl: "Przekazanie projektu (Handoff) i krytyka UX", hardPl: "Specyfikacja stanów loading/empty/error", softPl: "Kultura partnerskiego design critique", scenarioEn: "running a constructive design handoff" },
+  ],
+  5: [
+    { topicPl: "Pierwsza rozmowa z klientem (Discovery Call)", hardPl: "Pytania o cel, grupę docelową i budżet", softPl: "Aktywne słuchanie i parafrazowanie", scenarioEn: "leading a client discovery call" },
+    { topicPl: "Tworzenie bezpiecznego Briefu Projektowego", hardPl: "In-Scope, Out-of-Scope i deliverables", softPl: "Jasne stawianie granic na starcie", scenarioEn: "locking MVP deliverables in a brief" },
+    { topicPl: "Ochrona przed Scope Creep w trakcie prac", hardPl: "Change request i wycena Fazy 2", softPl: "Asertywne i uprzejme mówienie 'nie'", scenarioEn: "handling an out-of-scope client request" },
+    { topicPl: "Wycena etapowa 30/40/30 i Milestones", hardPl: "Podział płatności powiązany z odbiorami", softPl: "Pewna komunikacja finansowa bez stresu", scenarioEn: "proposing a 3-milestone payment schedule" },
+    { topicPl: "Praca w Agile/Scrum z klientem", hardPl: "Backlog, sprint review i priorytetyzacja", softPl: "Transparentność postępów co tydzień", scenarioEn: "prioritizing the next sprint backlog" },
+    { topicPl: "Uprzejme maile statusowe i podsumowania", hardPl: "Struktura BLUF, action items i ETA", softPl: "Oszczędzanie czasu decydentów", scenarioEn: "sending a concise weekly status email" },
+    { topicPl: "Trudne rozmowy o opóźnieniach i ryzykach", hardPl: "Heads-up i plan awaryjny (contingency)", softPl: "Budowanie zaufania przez wczesną szczerość", scenarioEn: "communicating a timeline risk early" },
+    { topicPl: "Oferta utrzymania powdrożeniowego (Retainer)", hardPl: "SLA, aktualizacje i stały abonament", softPl: "Sprzedaż bezpieczeństwa i ciągłości biznesu", scenarioEn: "pitching a monthly maintenance retainer" },
+    { topicPl: "Negocjacje stawek i wycena wartości (ROI)", hardPl: "Value-based pricing i zwrot z inwestycji", softPl: "Spokojne odpowiadanie na obiekcje cenowe", scenarioEn: "justifying project value through ROI" },
+    { topicPl: "Pitch biznesowy i podsumowanie kwartalne", hardPl: "Executive summary i de-risking roadmapy", softPl: "Perswazja oparta na faktach i wynikach", scenarioEn: "delivering an executive project pitch" },
+  ],
+  6: [
+    { topicPl: "Anatomia skutecznego promptu po angielsku", hardPl: "Rola, kontekst, ograniczenia i format", softPl: "Precyzyjne formułowanie myśli", scenarioEn: "writing a structured system prompt" },
+    { topicPl: "Ustrukturyzowane odpowiedzi JSON i schematy", hardPl: "Response schemas i deterministic output", softPl: "Dbałość o niezawodność integracji", scenarioEn: "enforcing strict JSON output schemas" },
+    { topicPl: "Zarządzanie oknem kontekstowym (Context Engineering)", hardPl: "Kompresja kontekstu i dobór przykładów", softPl: "Selekcja najważniejszych informacji", scenarioEn: "optimizing prompt context window usage" },
+    { topicPl: "Promptowanie multimediów: 2D, 3D PBR i Audio", hardPl: "Master Style Block i spójność assetów", softPl: "Kreatywna iteracja z narzędziami AI", scenarioEn: "generating consistent 3D and audio assets" },
+    { topicPl: "Kodowanie z AI i przegląd wygenerowanego kodu", hardPl: "Weryfikacja typów, testów i bezpieczeństwa", softPl: "Krytyczne myślenie zamiast ślepego kopiowania", scenarioEn: "auditing AI-generated TypeScript modules" },
+    { topicPl: "Ograniczanie halucynacji i Grounding", hardPl: "Osadzanie w źródłach i ewaluacja", softPl: "Uczciwa komunikacja granic AI", scenarioEn: "reducing LLM hallucinations via grounding" },
+    { topicPl: "Głosowe AI (TTS) i rozpoznawanie mowy", hardPl: "Audio streaming, cache i fallback przeglądarki", softPl: "Projektowanie naturalnych interakcji głosowych", scenarioEn: "building a reliable AI voice tutor" },
+    { topicPl: "Workflow z agentami AI i narzędziami (Tool Calling)", hardPl: "Orkiestracja kroków i guardrails", softPl: "Projektowanie nadzoru human-in-the-loop", scenarioEn: "adding guardrails to an AI agent workflow" },
+    { topicPl: "Ewaluacja jakości i kalibracja odpowiedzi AI", hardPl: "Zestawy testowe, latency i koszty tokenów", softPl: "Ciągłe doskonalenie na podstawie danych", scenarioEn: "benchmarking prompt quality and latency" },
+    { topicPl: "Strategia AI: Build vs Buy i Vendor Lock-in", hardPl: "Adaptery API, przenośność i defensible moat", softPl: "Długofalowe myślenie produktowe", scenarioEn: "designing vendor-agnostic AI adapters" },
+  ],
+  7: [
+    { topicPl: "Git podstawy: commity, gałęzie i historia", hardPl: "Git flow, czyste opisy commitów EN", softPl: "Przejrzysta współpraca w repozytorium", scenarioEn: "writing clear English commit messages" },
+    { topicPl: "Pull Requesty i rozwiązywanie konfliktów", hardPl: "Merge, rebase i małe atomowe PR-y", softPl: "Kultura wzajemnego wsparcia w PR", scenarioEn: "resolving merge conflicts calmly" },
+    { topicPl: "Higiena sekretów: .gitignore, .env i klucze API", hardPl: "Ochrona zmiennych środowiskowych", softPl: "Odpowiedzialność za dane firmy i klientów", scenarioEn: "preventing secret leaks on GitHub" },
+    { topicPl: "Serwerowe proxy i ochrona endpointów AI", hardPl: "Cloudflare Pages Functions i rate limiting", softPl: "Przewidywanie nadużyć przed premierą", scenarioEn: "securing API keys behind an edge proxy" },
+    { topicPl: "Środowisko Staging i kopie zapasowe (Backup)", hardPl: "Preview deploys i testy przed produkcją", softPl: "Dyscyplina checklisty wdrożeniowej", scenarioEn: "verifying a release on staging first" },
+    { topicPl: "Wdrożenia CI/CD i Cloudflare Wrangler", hardPl: "Automatyczne buildy i instant rollback", softPl: "Spokój podczas publikacji nowej wersji", scenarioEn: "automating Cloudflare Pages deployments" },
+    { topicPl: "Konteneryzacja (Docker) i spójność środowisk", hardPl: "Obrazy, zmienne i powtarzalne buildy", softPl: "Eliminowanie wymówki 'u mnie działa'", scenarioEn: "standardizing local and production builds" },
+    { topicPl: "Monitoring, logi i obserwowalność produkcji", hardPl: "Error tracking, alerty i metryki uptime", softPl: "Proaktywne wykrywanie usterek", scenarioEn: "tracing production API errors with logs" },
+    { topicPl: "Raporty po incydentach (Blameless Post-mortem)", hardPl: "Root cause analysis i plan naprawczy", softPl: "Bezpieczeństwo psychologiczne zespołu", scenarioEn: "leading a blameless incident post-mortem" },
+    { topicPl: "Architektura Zero-Trust i zasada Least Privilege", hardPl: "Tokeny o zawężonym zakresie i audyt", softPl: "Komunikacja ryzyka na poziomie audytu", scenarioEn: "hardening deployments under zero-trust" },
+  ],
+  8: [
+    { topicPl: "Autoprezentacja i profil zawodowy po angielsku", hardPl: "Bio, headline LinkedIn i podsumowanie roli", softPl: "Naturalna pewność siebie bez przechwalania", scenarioEn: "introducing your background in 60 seconds" },
+    { topicPl: "Budowanie Portfolio i czystego README na GitHub", hardPl: "Live demo, zrzuty ekranu i instrukcja", softPl: "Dbałość o pierwsze wrażenie rekrutera", scenarioEn: "polishing a GitHub project README" },
+    { topicPl: "Case Study: Wyzwanie → Rozwiązanie → Wynik", hardPl: "Opisywanie procesu i mierzalnych metryk", softPl: "Storytelling pokazujący myślenie produktowe", scenarioEn: "writing an impactful portfolio case study" },
+    { topicPl: "Punktatory CV w formule XYZ po angielsku", hardPl: "Czasowniki akcji i liczby w CV", softPl: "Zwięzłe pokazywanie realnego wpływu", scenarioEn: "upgrading CV bullets with measurable impact" },
+    { topicPl: "Pytania behawioralne i metoda STAR", hardPl: "Situation, Task, Action, Result", softPl: "Spokojne omawianie trudnych sytuacji", scenarioEn: "answering behavioral questions using STAR" },
+    { topicPl: "Rozmowa techniczna: głośne myślenie (Think Out Loud)", hardPl: "Analiza problemu i kompromisów na żywo", softPl: "Współpraca z rekruterem podczas zadania", scenarioEn: "thinking out loud during a tech interview" },
+    { topicPl: "Omawianie kompromisów (Trade-offs) na rozmowie", hardPl: "Architektura, czas i koszty decyzji", softPl: "Dojrzałość inżynierska i pokora", scenarioEn: "explaining a difficult architectural trade-off" },
+    { topicPl: "Rozmowa o wynagrodzeniu i warunkach współpracy", hardPl: "Widełki, B2B/UoP i zakres obowiązków", softPl: "Rzeczowe negocjacje bez skrępowania", scenarioEn: "discussing compensation expectations professionally" },
+    { topicPl: "Mentoring, Code Review i inicjatywy lidera", hardPl: "Spearheading i wpływ międzyzespołowy", softPl: "Wspieranie rozwoju młodszych kolegów", scenarioEn: "describing technical leadership in interviews" },
+    { topicPl: "Pozycjonowanie Senior/Principal i wystąpienia", hardPl: "Force multiplier, RFC i tech talks", softPl: "Budowanie marki eksperta w branży", scenarioEn: "positioning your impact as a force multiplier" },
+  ],
+  9: [
+    { topicPl: "Aktywne słuchanie i parafrazowanie ustaleń", hardPl: "Notatki ze spotkania i podsumowanie", softPl: "Upewnianie się, że obie strony rozumieją to samo", scenarioEn: "confirming shared understanding after a call" },
+    { topicPl: "Zadawanie trafnych pytań doprecyzowujących", hardPl: "Pytania otwarte o kontekst i priorytety", softPl: "Ciekawość bez oceniania rozmówcy", scenarioEn: "asking sharp clarifying questions" },
+    { topicPl: "Uprzejme przerywanie i przejmowanie głosu na callu", hardPl: "Zwroty dyskusyjne EN na spotkaniach", softPl: "Kultura prowadzenia wieloosobowego spotkania", scenarioEn: "jumping into a fast remote discussion politely" },
+    { topicPl: "Dawanie konstruktywnego feedbacku bez ranienia", hardPl: "Model SBI (Situation–Behavior–Impact)", softPl: "Oddzielanie problemu od osoby", scenarioEn: "giving actionable peer feedback kindly" },
+    { topicPl: "Przyjmowanie krytyki i zamiana jej w akcję", hardPl: "Lista poprawek i potwierdzenie wdrożenia", softPl: "Dojrzałość emocjonalna bez defensywy", scenarioEn: "responding constructively to tough critique" },
+    { topicPl: "Asertywne zarządzanie czasem i priorytetami", hardPl: "Macierz pilne/ważne i realistyczne ETA", softPl: "Ochrona skupienia (deep work) w zespole", scenarioEn: "pushing back on unrealistic rush requests" },
+    { topicPl: "Komunikacja asynchroniczna na Slacku i Teams", hardPl: "Jedna kompletna wiadomość zamiast 'Hi'", softPl: "Szacunek dla czasu kolegów z innych stref", scenarioEn: "writing crystal-clear async Slack updates" },
+    { topicPl: "Facylitacja burzy mózgów i podejmowanie decyzji", hardPl: "Głosowanie, konsensus i właściciel decyzji", softPl: "Włączanie cichszych osób do dyskusji", scenarioEn: "facilitating a remote decision workshop" },
+    { topicPl: "Rozwiązywanie sporów technicznych w zespole", hardPl: "Porównanie opcji w tabeli plusów/minusów", softPl: "Szukanie wspólnego celu zamiast racji", scenarioEn: "mediating a technical disagreement objectively" },
+    { topicPl: "Praca w środowisku wielokulturowym po angielsku", hardPl: "Różnice stylu bezpośredniego i pośredniego", softPl: "Takt, jasność i brak nieporozumień", scenarioEn: "collaborating smoothly across global cultures" },
+  ],
+  10: [
+    { topicPl: "Słuchanie ze zrozumieniem: kursy IT i React na YouTube", hardPl: "Wyłapywanie słów kluczowych z tutorialu", softPl: "Cierpliwość przy szybkim tempie natywnym", scenarioEn: "summarizing a YouTube coding tutorial" },
+    { topicPl: "Słuchanie ze zrozumieniem: Blender i Gamedev (Brackeys)", hardPl: "Łączenie instrukcji głosowych z akcją na ekranie", softPl: "Notowanie skrótów i terminów w locie", scenarioEn: "following a 3D gamedev walkthrough in English" },
+    { topicPl: "Słuchanie ze zrozumieniem: krytyka UI/UX (DesignCourse)", hardPl: "Rozpoznawanie argumentów wizualnych EN", softPl: "Wyciąganie zasad zamiast kopiowania 1:1", scenarioEn: "extracting UX rules from a design review video" },
+    { topicPl: "Słuchanie ze zrozumieniem: Business & Soft Skills IT", hardPl: "Zwroty ze spotkań i rozmów z klientem", softPl: "Kopiowanie naturalnej intonacji i rytmu", scenarioEn: "shadowing polite client call phrases" },
+    { topicPl: "Słuchanie ze zrozumieniem: Agile, Scrum i zarządzanie", hardPl: "Słownictwo procesowe z wykładów Google", softPl: "Syntetyzowanie 45-minutowego filmu w 5 punktów", scenarioEn: "distilling key takeaways from an Agile talk" },
+    { topicPl: "Słuchanie ze zrozumieniem: AI, Gemini CLI i automatyzacja", hardPl: "Nowe pojęcia inżynierii AI z wideo", softPl: "Szybka adaptacja do nowych narzędzi", scenarioEn: "learning a new AI CLI workflow from video" },
+    { topicPl: "Słuchanie ze zrozumieniem: Git, Docker i Cyberbezpieczeństwo", hardPl: "Zrozumienie diagramów architektury z filmów", softPl: "Zadawanie pytań sprawdzających zrozumienie", scenarioEn: "explaining a Docker architecture diagram" },
+    { topicPl: "Słuchanie ze zrozumieniem: rozmowy rekrutacyjne (Interview)", hardPl: "Wzorce odpowiedzi z Business English Pod", softPl: "Płynność mówienia bez długich pauz", scenarioEn: "practicing interview answers after listening" },
+    { topicPl: "Słuchanie ze zrozumieniem: wykłady akademickie (CS50)", hardPl: "Dłuższe wywody techniczne bez napisów PL", softPl: "Utrzymanie koncentracji przez 15 minut", scenarioEn: "taking structured notes during a CS50 lecture" },
+    { topicPl: "Słuchanie ze zrozumieniem: wystąpienia i panele branżowe", hardPl: "Rozumienie różnych akcentów i szybkiej debaty", softPl: "Krytyczna analiza usłyszanych argumentów", scenarioEn: "debating key points from a tech panel" },
+  ],
+  11: [
+    { topicPl: "Case Lab: Od pomysłu klienta do klikalnego MVP w 14 dni", hardPl: "Brief + wireframe + prototyp", softPl: "Zarządzanie oczekiwaniami przy krótkim terminie", scenarioEn: "scoping a 14-day MVP delivery" },
+    { topicPl: "Case Lab: Naprawa konwersji i ergonomii na smartfonach", hardPl: "Audyt mobile UX + dolna nawigacja", softPl: "Prezentacja zmian przed i po", scenarioEn: "presenting a mobile UX turnaround" },
+    { topicPl: "Case Lab: Optymalizacja gry 3D z 18 FPS do 60 FPS", hardPl: "Redukcja polycount + kompresja tekstur", softPl: "Komunikacja postępu optymalizacji", scenarioEn: "reporting a 3D performance rescue" },
+    { topicPl: "Case Lab: Wyciek klucza API — reakcja i zabezpieczenie", hardPl: "Rotacja klucza + proxy + .gitignore", softPl: "Spokojne zarządzanie incydentem", scenarioEn: "handling an accidental API key leak" },
+    { topicPl: "Case Lab: Integracja Lektora AI z awaryjnym fallbackiem", hardPl: "Caching audio + Web Speech fallback", softPl: "Dbanie o nieprzerwane doświadczenie ucznia", scenarioEn: "explaining resilient AI voice architecture" },
+    { topicPl: "Case Lab: Wdrożenie na Cloudflare Pages i obsługa ruchu", hardPl: "Edge assets + Functions + monitoring", softPl: "Pewne raportowanie gotowości do premiery", scenarioEn: "verifying a global Cloudflare Pages launch" },
+    { topicPl: "Case Lab: Negocjacja rozszerzenia projektu o Fazę 2", hardPl: "Nowa wycena + harmonogram + retainer", softPl: "Win-win w rozmowie handlowej", scenarioEn: "closing a Phase 2 contract expansion" },
+    { topicPl: "Case Lab: Skalowanie aplikacji z 10 do 720 lekcji", hardPl: "Architektura data-driven + paginacja", softPl: "Planowanie rozwoju bez długu technicznego", scenarioEn: "scaling a modular curriculum architecture" },
+    { topicPl: "Case Lab: Przeprowadzenie rekrutacji i ocena zadania", hardPl: "Kryteria techniczne i pytania pogłębiające", softPl: "Życzliwy i sprawiedliwy feedback kandydatowi", scenarioEn: "delivering structured interview feedback" },
+    { topicPl: "Case Lab: Audyt 360° produktu (Dev + UX + Biznes + CV)", hardPl: "Holistyczny przegląd gotowości rynkowej", softPl: "Łączenie 4 perspektyw w spójny plan", scenarioEn: "synthesizing a 360-degree product review" },
+  ],
+  12: [
+    { topicPl: "Powtórka słownictwa: IT & Kodowanie", hardPl: "Przegląd kluczowych terminów programistycznych", softPl: "Szybkie przywoływanie zwrotów w rozmowie", scenarioEn: "reviewing core software engineering terms" },
+    { topicPl: "Powtórka słownictwa: Gamedev & 3D + UI/UX", hardPl: "Terminologia graficzna i produktowa", softPl: "Swobodna rozmowa z działem kreatywnym", scenarioEn: "bridging 3D art and UI design vocabulary" },
+    { topicPl: "Powtórka słownictwa: Biznes, Klient & Soft Skills", hardPl: "Zwroty z maili, wycen i spotkań", softPl: "Pewna komunikacja z klientem zagranicznym", scenarioEn: "polishing client and negotiation phrasing" },
+    { topicPl: "Powtórka słownictwa: AI, Bezpieczeństwo & DevOps", hardPl: "Terminy chmurowe, API i prompt engineering", softPl: "Rzeczowe omawianie ryzyk technicznych", scenarioEn: "reviewing cloud, security, and AI fluency" },
+    { topicPl: "Powtórka gramatyki branżowej w praktyce", hardPl: "Czasy, tryby warunkowe i struktury poziomu", softPl: "Naturalność wypowiedzi bez blokady", scenarioEn: "applying level grammar in real scenarios" },
+    { topicPl: "Symulacja rozmowy z klientem zagranicznym", hardPl: "Brief, zakres i harmonogram po angielsku", softPl: "Opanowanie i jasność podczas calla", scenarioEn: "completing a simulated client discovery call" },
+    { topicPl: "Symulacja Code Review i spotkania zespołowego", hardPl: "Omawianie architektury i poprawek", softPl: "Kultura współpracy i konstruktywny ton", scenarioEn: "leading a simulated team review" },
+    { topicPl: "Symulacja rozmowy rekrutacyjnej po angielsku", hardPl: "Prezentacja portfolio i metoda STAR", softPl: "Autoprezentacja i reagowanie na trudne pytania", scenarioEn: "passing a mock English job interview" },
+    { topicPl: "Projekt końcowy poziomu: prezentacja 360°", hardPl: "Pełny opis produktu od briefu po wdrożenie", softPl: "Płynna prezentacja w docelowym rejestrze", scenarioEn: "presenting your capstone 360 project" },
+    { topicPl: "Egzamin podsumowujący poziom i awans CEFR", hardPl: "Weryfikacja rozumienia filmów i słownictwa", softPl: "Świadome zaplanowanie kolejnego etapu nauki", scenarioEn: "graduating to the next CEFR milestone" },
+  ],
+};
+
+const LEVEL_DIALOGUE_STYLE: Record<CefrLevel, { qPrefix: string; aPrefix: string; grammarHint: string }> = {
+  A1: {
+    qPrefix: "Can you tell me about",
+    aPrefix: "Yes! I work on",
+    grammarHint: "Na poziomie A1 buduj krótkie, jasne zdania w Present Simple i z 'can'.",
+  },
+  A2: {
+    qPrefix: "What did you update yesterday while",
+    aPrefix: "Yesterday I finished a clear step for",
+    grammarHint: "Na poziomie A2 łącz Past Simple (wczoraj) z 'going to' (plan na dziś).",
+  },
+  B1: {
+    qPrefix: "How do we keep the timeline realistic when",
+    aPrefix: "If we agree on clear milestones,",
+    grammarHint: "Na poziomie B1 używaj 1. trybu warunkowego (If... will...) i Present Perfect.",
+  },
+  B2: {
+    qPrefix: "What trade-off should we consider when",
+    aPrefix: "If we prioritized measurable impact,",
+    grammarHint: "Na poziomie B2 stosuj stronę bierną, 2. tryb warunkowy i argumentację opartą na danych.",
+  },
+  C1: {
+    qPrefix: "From a scalability standpoint, how do we approach",
+    aPrefix: "Not only should we standardize the workflow for",
+    grammarHint: "Na poziomie C1 stosuj inwersję ('Not only...') oraz dyplomatyczny hedging ('It might be worth...').",
+  },
+  C2: {
+    qPrefix: "What ultimately de-risks our strategy when",
+    aPrefix: "What truly sets our approach apart when",
+    grammarHint: "Na poziomie C2 swobodnie zmieniaj rejestr, używaj zdań rozszczepionych (What-cleft) i formalnego subjunctive.",
+  },
+};
+
+function buildLevelLessons(level: CefrLevel, levelIndex: number, flagship10: CefrLesson[]): CefrLesson[] {
+  const offset = levelIndex * LESSONS_PER_LEVEL; // 0, 120, 240, 360, 480, 600
+  const result: CefrLesson[] = [];
+
+  // Module 1 (Lessons 1..10 of this level): Handcrafted flagship lessons with global numbering
+  flagship10.forEach((base, idx) => {
+    const globalNum = offset + idx + 1;
+    result.push({
+      ...base,
+      id: `lesson-${String(globalNum).padStart(3, "0")}-${level.toLowerCase()}`,
+      lessonNumber: globalNum,
+    });
+  });
+
+  // Pool of vocabulary for this CEFR level + adjacent levels for variety
+  const levelPool = CEFR_VOCAB_BANK.filter((v) => v.level === level);
+  const allPool = CEFR_VOCAB_BANK;
+  const style = LEVEL_DIALOGUE_STYLE[level];
+
+  // Modules 2..12 (Lessons 11..120 of this level)
+  for (let modNum = 2; modNum <= 12; modNum++) {
+    const modMeta = LEVEL_MODULES[modNum - 1];
+    const subtopics = MODULE_SUBTOPICS[modNum];
+
+    for (let sIdx = 0; sIdx < 10; sIdx++) {
+      const lessonInLevel = (modNum - 1) * 10 + sIdx + 1; // 11..120
+      const globalNum = offset + lessonInLevel;
+      const sub = subtopics[sIdx];
+
+      // Pick 4 relevant vocabulary items (preferring domain & level matches)
+      const domainMatches = allPool.filter(
+        (v) => v.domain === modMeta.domain && v.level === level
+      );
+      const pickedVocab: typeof allPool = [];
+      for (const item of [...domainMatches, ...levelPool, ...allPool]) {
+        if (pickedVocab.length >= 4) break;
+        const shifted =
+          levelPool[(lessonInLevel + pickedVocab.length * 3) % Math.max(1, levelPool.length)];
+        const candidate = pickedVocab.length === 0 && domainMatches[0] ? domainMatches[0] : shifted || item;
+        if (!pickedVocab.some((p) => p.en === candidate.en)) {
+          pickedVocab.push(candidate);
+        }
+      }
+      while (pickedVocab.length < 4) {
+        const fallback = allPool[(globalNum + pickedVocab.length * 5) % allPool.length];
+        if (!pickedVocab.some((p) => p.en === fallback.en)) {
+          pickedVocab.push(fallback);
+        } else {
+          pickedVocab.push(allPool[pickedVocab.length]);
+        }
+      }
+
+      const kw0 = pickedVocab[0];
+      const kw1 = pickedVocab[1];
+      const kw2 = pickedVocab[2];
+      const kw3 = pickedVocab[3];
+
+      const d1En = `${style.qPrefix} ${sub.scenarioEn} using "${kw0.en}" and "${kw1.en}"?`;
+      const d1Pl = `Jak podejść do tematu „${sub.topicPl}”, wykorzystując w praktyce ${kw0.en} [${kw0.pl}] oraz ${kw1.en} [${kw1.pl}]?`;
+      const d2En = `${style.aPrefix} ${sub.scenarioEn}: ${kw0.exampleEn} In addition, ${kw1.exampleEn}`;
+      const d2Pl = `W praktyce (${sub.hardPl}): stosujemy ${kw0.en} [${kw0.pl}] oraz dbamy o ${sub.softPl.toLowerCase()}.`;
+
+      result.push({
+        id: `lesson-${String(globalNum).padStart(3, "0")}-${level.toLowerCase()}`,
+        lessonNumber: globalNum,
+        level,
+        domain: modMeta.domain,
+        titlePl: `${sub.topicPl} (${level} · Moduł ${modNum})`,
+        durationMin: level === "A1" || level === "A2" ? 12 : level === "B1" || level === "B2" ? 15 : 18,
+        goalPl: `Opanujesz temat „${sub.topicPl}” na poziomie ${level}: zrozumiesz filmy branżowe z 7 dziedzin i przećwiczysz ${sub.hardPl.toLowerCase()} oraz ${sub.softPl.toLowerCase()}.`,
+        hardSkillPl: sub.hardPl,
+        softSkillPl: sub.softPl,
+        keyWords: pickedVocab.map((v) => ({
+          en: v.en,
+          phonetic: v.phonetic,
+          pl: v.pl,
+          exampleEn: v.exampleEn,
+        })),
+        dialogue: [
+          { speaker: "Mentor / Lead", en: d1En, pl: d1Pl },
+          { speaker: "Specjalista", en: d2En, pl: d2Pl },
+        ],
+        comprehensionQuestions: [
+          {
+            promptEn: `What does "${kw0.en}" mean in the context of ${modMeta.domain}?`,
+            options: [kw0.pl, kw2.pl, kw3.pl],
+            correctIndex: 0,
+            explanationPl: `„${kw0.en}” oznacza: ${kw0.pl}. ${kw0.contextPl}`,
+          },
+          {
+            promptEn: `Which soft & hard skill pair is the focus of Lesson ${lessonInLevel} (${level})?`,
+            options: [
+              `${sub.hardPl} + ${sub.softPl}`,
+              "Wyłącznie czytanie bez praktyki",
+              "Pomijanie testów i komunikacji w zespole",
+            ],
+            correctIndex: 0,
+            explanationPl: `Ta lekcja łączy umiejętność twardą (${sub.hardPl}) z miękką (${sub.softPl}). ${style.grammarHint}`,
+          },
+        ],
+        vocabCloze: [
+          {
+            sentenceWithBlank: kw0.exampleEn.toLowerCase().includes(kw0.en.toLowerCase())
+              ? kw0.exampleEn.replace(new RegExp(kw0.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "___")
+              : `In ${modMeta.domain}, teams rely on ___ to work effectively.`,
+            correctWord: kw0.en,
+            options: [kw0.en, kw2.en, kw3.en],
+            explanationPl: `Poprawny zwrot to „${kw0.en}” [${kw0.pl}].`,
+          },
+          {
+            sentenceWithBlank: kw1.exampleEn.toLowerCase().includes(kw1.en.toLowerCase())
+              ? kw1.exampleEn.replace(new RegExp(kw1.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "___")
+              : `To succeed at level ${level}, practice ___ in real project scenarios.`,
+            correctWord: kw1.en,
+            options: [kw1.en, kw0.en, kw3.en],
+            explanationPl: `W tym kontekście pasuje „${kw1.en}” [${kw1.pl}].`,
+          },
+        ],
+        practiceTaskPl: `Po obejrzeniu wybranego filmu branżowego YouTube napisz lub powiedz 2–3 zdania (${level}) na temat „${sub.topicPl}”, używając zwrotów: ${kw0.en}, ${kw1.en}.`,
+        sampleAnswerEn: `${kw0.exampleEn} ${kw1.exampleEn}`,
+      });
+    }
+  }
+
+  return result;
+}
+
+const FLAGSHIP_BY_LEVEL: Record<CefrLevel, CefrLesson[]> = {
+  A1: LESSONS_A1_A2.filter((l) => l.level === "A1"),
+  A2: LESSONS_A1_A2.filter((l) => l.level === "A2"),
+  B1: LESSONS_B1_B2.filter((l) => l.level === "B1"),
+  B2: LESSONS_B1_B2.filter((l) => l.level === "B2"),
+  C1: LESSONS_C1_C2.filter((l) => l.level === "C1"),
+  C2: LESSONS_C1_C2.filter((l) => l.level === "C2"),
+};
 
 export const CEFR_LESSONS_PATH: CefrLesson[] = [
-  // ==================== A1 (Lekcje 1–4) ====================
-  {
-    id: "lesson-01-a1",
-    lessonNumber: 1,
-    level: "A1",
-    domain: "Kariera & CV",
-    titlePl: "Przedstawianie siebie i swojej roli w zespole IT",
-    durationMin: 10,
-    goalPl: "Powiesz prostymi zdaniami kim jesteś, nad czym pracujesz i w jakim zespole działasz.",
-    keyWords: [
-      { en: "developer", phonetic: "/di-WE-lo-per/", pl: "programista / twórca", exampleEn: "I am a web and game developer." },
-      { en: "team", phonetic: "/tim/", pl: "zespół", exampleEn: "I work in a small product team." },
-      { en: "project", phonetic: "/PRO-dżekt/", pl: "projekt", exampleEn: "This is my new mobile project." },
-    ],
-    dialogue: [
-      { speaker: "Anna", en: "Hi! I am Anna. I am a UI designer in this team.", pl: "Cześć! Jestem Anna. Jestem projektantką UI w tym zespole." },
-      { speaker: "Ty", en: "Nice to meet you! I build web apps and small 3D games.", pl: "Miło Cię poznać! Tworzę aplikacje webowe i małe gry 3D." },
-    ],
-    checkQuestion: {
-      promptEn: "Choose the correct sentence: I ___ in a game team.",
-      options: ["works", "work", "working"],
-      correctIndex: 1,
-      explanationPl: "Z zaimkiem 'I' w Present Simple używamy podstawowej formy czasownika: I work.",
-    },
-    practiceTaskPl: "Powiedz lub napisz 2 proste zdania po angielsku: jak masz na imię i jaki projekt tworzysz.",
-    sampleAnswerEn: "Hi, I am Tomek. I build a web app for learning English.",
-  },
-  {
-    id: "lesson-02-a1",
-    lessonNumber: 2,
-    level: "A1",
-    domain: "UI/UX & Produkt",
-    titlePl: "Podstawy interfejsu: ekran, przycisk, menu i zapis",
-    durationMin: 10,
-    goalPl: "Nazwiesz główne elementy aplikacji i opiszesz proste akcje użytkownika.",
-    keyWords: [
-      { en: "screen", phonetic: "/skrin/", pl: "ekran / widok", exampleEn: "Open the settings screen." },
-      { en: "button", phonetic: "/BA-tyn/", pl: "przycisk", exampleEn: "Click the green Save button." },
-      { en: "save", phonetic: "/sejw/", pl: "zapisać", exampleEn: "Users can save their progress." },
-    ],
-    dialogue: [
-      { speaker: "Tester", en: "Where is the login button on mobile?", pl: "Gdzie jest przycisk logowania na telefonie?" },
-      { speaker: "Dev", en: "It is at the top of the start screen.", pl: "Jest na górze ekranu startowego." },
-    ],
-    checkQuestion: {
-      promptEn: "This button ___ your game automatically.",
-      options: ["save", "saves", "saving"],
-      correctIndex: 1,
-      explanationPl: "'This button' to 3. osoba liczby pojedynczej (it) → dodajemy końcówkę -s: saves.",
-    },
-    practiceTaskPl: "Opisz jednym zdaniem, co robi główny przycisk w Twojej aplikacji.",
-    sampleAnswerEn: "The blue button opens the main dashboard screen.",
-  },
-  {
-    id: "lesson-03-a1",
-    lessonNumber: 3,
-    level: "A1",
-    domain: "IT & Kodowanie",
-    titlePl: "Zgłaszanie prostego błędu (bug) i prośba o pomoc",
-    durationMin: 12,
-    goalPl: "Zgłosisz usterkę na czacie i uprzejmie poprosisz o sprawdzenie ekranu.",
-    keyWords: [
-      { en: "bug", phonetic: "/bag/", pl: "błąd w programie", exampleEn: "I found a small bug on the home page." },
-      { en: "check", phonetic: "/czek/", pl: "sprawdzić", exampleEn: "Can you check this screen, please?" },
-      { en: "fix", phonetic: "/fiks/", pl: "naprawić", exampleEn: "I can fix this bug today." },
-    ],
-    dialogue: [
-      { speaker: "Client", en: "Hi, the menu does not open on my phone.", pl: "Cześć, menu nie otwiera się na moim telefonie." },
-      { speaker: "Dev", en: "Thanks! I see the bug. I can fix it now.", pl: "Dzięki! Widzę ten błąd. Mogę go naprawić teraz." },
-    ],
-    checkQuestion: {
-      promptEn: "Can you ___ the login page on Android?",
-      options: ["check", "checks", "checked"],
-      correctIndex: 0,
-      explanationPl: "Po czasowniku modalnym 'can' zawsze używamy czystego bezokolicznika: check.",
-    },
-    practiceTaskPl: "Napisz krótką wiadomość: znalazłeś mały błąd i naprawisz go dziś.",
-    sampleAnswerEn: "I found a small bug in the menu. I can fix it today.",
-  },
-  {
-    id: "lesson-04-a1",
-    lessonNumber: 4,
-    level: "A1",
-    domain: "AI & Prompty",
-    titlePl: "Pierwsze proste prompty do AI po angielsku",
-    durationMin: 12,
-    goalPl: "Napiszesz krótkie, zrozumiałe polecenie dla generatora grafiki lub kodu.",
-    keyWords: [
-      { en: "prompt", phonetic: "/prompt/", pl: "polecenie dla AI", exampleEn: "Write a short prompt in English." },
-      { en: "create", phonetic: "/kri-EJT/", pl: "utworzyć / wygenerować", exampleEn: "Create a dark icon for a game." },
-      { en: "simple", phonetic: "/SIM-pyl/", pl: "prosty / czytelny", exampleEn: "Make the layout clean and simple." },
-    ],
-    dialogue: [
-      { speaker: "Mentor", en: "What do you want the AI to create?", pl: "Co chcesz, żeby AI utworzyło?" },
-      { speaker: "Ty", en: "Create a simple dark icon with a blue rocket.", pl: "Utwórz prostą ciemną ikonę z niebieską rakietą." },
-    ],
-    checkQuestion: {
-      promptEn: "___ a clean start screen for a mobile app.",
-      options: ["Create", "Creates", "Creating"],
-      correctIndex: 0,
-      explanationPl: "Tryb rozkazujący w promptach AI zawsze zaczyna się od czystego czasownika: Create.",
-    },
-    practiceTaskPl: "Napisz 1 prosty prompt AI zaczynający się od 'Create a...'.",
-    sampleAnswerEn: "Create a simple flat icon for a 3D racing game.",
-  },
-
-  // ==================== A2 (Lekcje 5–8) ====================
-  {
-    id: "lesson-05-a2",
-    lessonNumber: 5,
-    level: "A2",
-    domain: "IT & Kodowanie",
-    titlePl: "Codzienny Stand-up: co zrobiłem wczoraj i co robię dziś",
-    durationMin: 12,
-    goalPl: "Zdasz krótki raport z postępu używając Past Simple oraz going to.",
-    keyWords: [
-      { en: "fix an issue", phonetic: "/fiks en I-szju/", pl: "naprawić usterkę", exampleEn: "Yesterday I fixed an issue with dark mode." },
-      { en: "update", phonetic: "/ap-DEJT/", pl: "zaktualizować", exampleEn: "Today I am going to update the header." },
-      { en: "finish", phonetic: "/FI-nisz/", pl: "ukończyć", exampleEn: "I finished the mobile layout last night." },
-    ],
-    dialogue: [
-      { speaker: "PM", en: "What is your update for today?", pl: "Jaki jest Twój status na dziś?" },
-      { speaker: "Dev", en: "Yesterday I fixed two bugs. Today I am going to test the audio player.", pl: "Wczoraj naprawiłem dwa błędy. Dziś przetestuję odtwarzacz audio." },
-    ],
-    checkQuestion: {
-      promptEn: "Yesterday we ___ the new login flow.",
-      options: ["test", "tested", "testing"],
-      correctIndex: 1,
-      explanationPl: "Słowo 'yesterday' wymaga czasu Past Simple → tested.",
-    },
-    practiceTaskPl: "Napisz 2 zdania na stand-up: co zrobiłeś wczoraj i co zrobisz dziś.",
-    sampleAnswerEn: "Yesterday I updated the mobile menu. Today I am going to add new flashcards.",
-  },
-  {
-    id: "lesson-06-a2",
-    lessonNumber: 6,
-    level: "A2",
-    domain: "Biznes & Klient",
-    titlePl: "Prośba o feedback i ustalenie terminu (deadline)",
-    durationMin: 12,
-    goalPl: "Wyślesz klientowi link do dema i potwierdzisz datę odbioru.",
-    keyWords: [
-      { en: "feedback", phonetic: "/FID-bek/", pl: "uwagi / informacja zwrotna", exampleEn: "Thank you for your quick feedback." },
-      { en: "deadline", phonetic: "/DED-lajn/", pl: "ostateczny termin", exampleEn: "Our deadline is this Friday." },
-      { en: "demo", phonetic: "/DE-mou/", pl: "wersja demonstracyjna", exampleEn: "Please test the live demo link." },
-    ],
-    dialogue: [
-      { speaker: "Ty", en: "Hi Sarah, here is the first demo. Can you send feedback before Thursday?", pl: "Cześć Sarah, oto pierwsze demo. Czy możesz wysłać uwagi przed czwartkiem?" },
-      { speaker: "Sarah", en: "Sure! That will help us meet the Friday deadline.", pl: "Pewnie! To pomoże nam dotrzymać piątkowego terminu." },
-    ],
-    checkQuestion: {
-      promptEn: "Can we finish the prototype before the Friday ___?",
-      options: ["deadline", "texture", "password"],
-      correctIndex: 0,
-      explanationPl: "Ostateczny termin oddania projektu to 'deadline'.",
-    },
-    practiceTaskPl: "Napisz 2-zdaniowego maila do klienta z prośbą o feedback do dema.",
-    sampleAnswerEn: "Hi John, here is the link to our demo. Please send your feedback before Friday.",
-  },
-  {
-    id: "lesson-07-a2",
-    lessonNumber: 7,
-    level: "A2",
-    domain: "Gamedev & 3D",
-    titlePl: "Opisywanie grafiki 2D/3D, tekstur i oświetlenia",
-    durationMin: 12,
-    goalPl: "Opiszesz zmiany w wyglądzie gry, teksturach i efektach dźwiękowych.",
-    keyWords: [
-      { en: "texture", phonetic: "/TEKS-czer/", pl: "tekstura obiektu", exampleEn: "I added a new metal texture to the ship." },
-      { en: "lighting", phonetic: "/LAJ-ting/", pl: "oświetlenie sceny", exampleEn: "The dark lighting looks much better now." },
-      { en: "sound effect", phonetic: "/saund i-FEKT/", pl: "efekt dźwiękowy", exampleEn: "We added a click sound effect to every button." },
-    ],
-    dialogue: [
-      { speaker: "Artist", en: "I updated the wood texture and softened the lighting.", pl: "Zaktualizowałem teksturę drewna i złagodziłem oświetlenie." },
-      { speaker: "Dev", en: "Nice! It looks clean on mobile screens too.", pl: "Świetnie! Na ekranach telefonów też wygląda czysto." },
-    ],
-    checkQuestion: {
-      promptEn: "Next week we ___ add new sound effects.",
-      options: ["are going to", "is going to", "going"],
-      correctIndex: 0,
-      explanationPl: "Z podmiotem 'we' używamy konstrukcji 'are going to'.",
-    },
-    practiceTaskPl: "Opisz 1 zmianę wizualną lub dźwiękową, którą planujesz dodać w projekcie.",
-    sampleAnswerEn: "Tomorrow I am going to update the lighting and add a metal texture.",
-  },
-  {
-    id: "lesson-08-a2",
-    lessonNumber: 8,
-    level: "A2",
-    domain: "Bezpieczeństwo & DevOps",
-    titlePl: "Kopia zapasowa (backup), pliki i publikacja wersji",
-    durationMin: 12,
-    goalPl: "Porozmawiasz o bezpieczeństwie plików, backupie i wrzucaniu zmian.",
-    keyWords: [
-      { en: "backup", phonetic: "/BEK-ap/", pl: "kopia zapasowa", exampleEn: "Always make a backup before updating." },
-      { en: "upload", phonetic: "/ap-LOUD/", pl: "wgrać na serwer", exampleEn: "I uploaded the new build to Cloudflare." },
-      { en: "version", phonetic: "/WER-szyn/", pl: "wersja aplikacji", exampleEn: "Version two works faster on phones." },
-    ],
-    dialogue: [
-      { speaker: "Lead", en: "Did you make a backup before uploading version two?", pl: "Czy zrobiłeś kopię zapasową przed wgraniem wersji drugiej?" },
-      { speaker: "Dev", en: "Yes, the cloud backup is safe and the new version is live.", pl: "Tak, kopia w chmurze jest bezpieczna, a nowa wersja już działa." },
-    ],
-    checkQuestion: {
-      promptEn: "Always make a ___ before you update the server.",
-      options: ["backup", "player", "meeting"],
-      correctIndex: 0,
-      explanationPl: "Kopia zapasowa przed aktualizacją serwera to 'backup'.",
-    },
-    practiceTaskPl: "Napisz krótkie potwierdzenie, że zrobiłeś backup i wgrałeś nową wersję.",
-    sampleAnswerEn: "I made a cloud backup and uploaded the new version today.",
-  },
-
-  // ==================== B1 (Lekcje 9–12) ====================
-  {
-    id: "lesson-09-b1",
-    lessonNumber: 9,
-    level: "B1",
-    domain: "Biznes & Klient",
-    titlePl: "Ochrona zakresu MVP i unikanie Scope Creep",
-    durationMin: 15,
-    goalPl: "Uprzejmie odmówisz darmowych dodatków i zaproponujesz Fazę 2 z osobną wyceną.",
-    keyWords: [
-      { en: "scope creep", phonetic: "/skoup krip/", pl: "rozrastanie się zakresu", exampleEn: "A signed brief prevents scope creep." },
-      { en: "deliverables", phonetic: "/di-LI-we-ry-byls/", pl: "rezultaty do dostarczenia", exampleEn: "Milestone one covers two deliverables." },
-      { en: "out of scope", phonetic: "/aut of skoup/", pl: "poza zakresem umowy", exampleEn: "Voice chat is out of scope for the MVP." },
-    ],
-    dialogue: [
-      { speaker: "Client", en: "Can you add a 3D avatar shop before Monday for free?", pl: "Czy możesz dodać sklep z awatarami 3D przed poniedziałkiem za darmo?" },
-      { speaker: "Creator", en: "That is a great idea, but it is out of scope for MVP. If we add it now, we will delay the launch. Let's quote it for Phase 2.", pl: "Świetny pomysł, ale jest poza zakresem MVP. Jeśli dodamy go teraz, opóźnimy premierę. Wyceńmy go na Fazę 2." },
-    ],
-    checkQuestion: {
-      promptEn: "If we add extra features now, we ___ the launch date.",
-      options: ["will delay", "delayed", "delaying"],
-      correctIndex: 0,
-      explanationPl: "1. tryb warunkowy (First Conditional): If + Present Simple, ... will + bezokolicznik.",
-    },
-    practiceTaskPl: "Odmów uprzejmie darmowej funkcji i zaproponuj Fazę 2 (użyj 'out of scope').",
-    sampleAnswerEn: "This feature is currently out of scope for our MVP, so we can estimate it for Phase 2.",
-  },
-  {
-    id: "lesson-10-b1",
-    lessonNumber: 10,
-    level: "B1",
-    domain: "UI/UX & Produkt",
-    titlePl: "Wireframing, ścieżka użytkownika i przekazywanie projektu",
-    durationMin: 15,
-    goalPl: "Omówisz makiety niskiej szczegółowości i proces handoffu dla programistów.",
-    keyWords: [
-      { en: "wireframe", phonetic: "/ŁAJR-frejm/", pl: "szkic / makieta ekranu", exampleEn: "Let's test the wireframe before adding shadows." },
-      { en: "user flow", phonetic: "/JU-zer flou/", pl: "ścieżka użytkownika", exampleEn: "We simplified the onboarding user flow." },
-      { en: "handoff", phonetic: "/HEND-of/", pl: "przekazanie projektu do kodu", exampleEn: "Design tokens speed up developer handoff." },
-    ],
-    dialogue: [
-      { speaker: "UX", en: "I have shared the clickable wireframe to validate the signup user flow.", pl: "Udostępniłem klikalną makietę, żeby sprawdzić ścieżkę rejestracji." },
-      { speaker: "Dev", en: "Awesome, clear spacing rules will make our handoff super smooth.", pl: "Super, jasne zasady odstępów sprawią, że przekazanie będzie bardzo płynne." },
-    ],
-    checkQuestion: {
-      promptEn: "We ___ already shared the wireframe with the client.",
-      options: ["have", "did", "was"],
-      correctIndex: 0,
-      explanationPl: "Present Perfect ('have shared') opisuje zakończoną akcję z efektem widocznym teraz.",
-    },
-    practiceTaskPl: "Wyjaśnij klientowi w 2 zdaniach, dlaczego zaczynacie od wireframe przed kolorami.",
-    sampleAnswerEn: "We start with a wireframe to validate the user flow quickly before investing time in visual details.",
-  },
-  {
-    id: "lesson-11-b1",
-    lessonNumber: 11,
-    level: "B1",
-    domain: "Gamedev & 3D",
-    titlePl: "Optymalizacja modeli 3D: Polycount, PBR i 60 FPS",
-    durationMin: 15,
-    goalPl: "Opiszesz optymalizację zasobów z generatorów AI pod gry przeglądarkowe i mobilne.",
-    keyWords: [
-      { en: "polycount", phonetic: "/PO-li-kaunt/", pl: "liczba wielokątów 3D", exampleEn: "We lowered the polycount to keep 60 FPS." },
-      { en: "PBR textures", phonetic: "/pi-bi-ar TEKS-czers/", pl: "tekstury fizyczne PBR", exampleEn: "Compress PBR textures to 1K for mobile." },
-      { en: "seamless loop", phonetic: "/SIM-les lup/", pl: "pętla bez szwu", exampleEn: "The menu music plays as a seamless loop." },
-    ],
-    dialogue: [
-      { speaker: "Lead", en: "Is the 3D prop ready for our WebGL build?", pl: "Czy obiekt 3D jest gotowy pod build WebGL?" },
-      { speaker: "Artist", en: "Yes! I reduced the polycount by 70% and exported compressed PBR textures.", pl: "Tak! Zmniejszyłem polycount o 70% i wyeksportowałem skompresowane tekstury PBR." },
-    ],
-    checkQuestion: {
-      promptEn: "Lowering the ___ helps 3D scenes run smoothly on smartphones.",
-      options: ["polycount", "retainer", "cover letter"],
-      correctIndex: 0,
-      explanationPl: "Mniejsza liczba wielokątów (polycount) bezpośrednio przyspiesza renderowanie 3D.",
-    },
-    practiceTaskPl: "Napisz raport dla zespołu o optymalizacji modelu 3D lub muzyki tła.",
-    sampleAnswerEn: "I lowered the model polycount to 3,000 triangles and exported the background audio as a seamless loop.",
-  },
-  {
-    id: "lesson-12-b1",
-    lessonNumber: 12,
-    level: "B1",
-    domain: "Bezpieczeństwo & DevOps",
-    titlePl: "Higiena GitHub, .gitignore i zmienne środowiskowe (.env)",
-    durationMin: 15,
-    goalPl: "Zabezpieczysz klucze API i opiszesz zasady bezpieczeństwa w Pull Requestach.",
-    keyWords: [
-      { en: "environment variable", phonetic: "/in-ŁAJ-ren-ment WE-ri-a-byl/", pl: "zmienna środowiskowa", exampleEn: "Put your API key in an environment variable." },
-      { en: "hardcode", phonetic: "/HARD-koud/", pl: "wpisać na sztywno w kodzie", exampleEn: "Never hardcode secret keys in frontend files." },
-      { en: "pull request", phonetic: "/pul ri-KŁEST/", pl: "prośba o scalenie zmian", exampleEn: "I opened a pull request for the login fix." },
-    ],
-    dialogue: [
-      { speaker: "Reviewer", en: "Please remove this API key from the client file and add .env to .gitignore.", pl: "Usuń proszę ten klucz API z pliku klienta i dodaj .env do .gitignore." },
-      { speaker: "Dev", en: "Good catch! I have moved it to an environment variable on Cloudflare Pages.", pl: "Świetna uwaga! Przeniosłem go do zmiennej środowiskowej w Cloudflare Pages." },
-    ],
-    checkQuestion: {
-      promptEn: "Never ___ secret credentials directly in your React frontend.",
-      options: ["hardcode", "wireframe", "retell"],
-      correctIndex: 0,
-      explanationPl: "Wpisywanie sekretów na sztywno w kodzie źródłowym to 'hardcode'.",
-    },
-    practiceTaskPl: "Napisz krótki komentarz w Code Review przypominający o zmiennych środowiskowych.",
-    sampleAnswerEn: "Please do not hardcode API keys in the frontend; store them in server environment variables instead.",
-  },
-
-  // ==================== B2 (Lekcje 13–16) ====================
-  {
-    id: "lesson-13-b2",
-    lessonNumber: 13,
-    level: "B2",
-    domain: "UI/UX & Produkt",
-    titlePl: "Argumentacja decyzji UX: Cognitive Load i dostępność",
-    durationMin: 15,
-    goalPl: "Przekonasz interesariuszy do prostszego interfejsu na podstawie danych i UX.",
-    keyWords: [
-      { en: "cognitive load", phonetic: "/KOG-ni-tiw loud/", pl: "obciążenie poznawcze", exampleEn: "Removing secondary widgets reduced cognitive load." },
-      { en: "accessibility", phonetic: "/ak-se-sy-BI-li-ti/", pl: "dostępność cyfrowa", exampleEn: "High contrast is essential for WCAG accessibility." },
-      { en: "conversion", phonetic: "/kon-WER-szyn/", pl: "konwersja użytkowników", exampleEn: "A cleaner onboarding flow boosted conversion by 18%." },
-    ],
-    dialogue: [
-      { speaker: "Stakeholder", en: "Why did we hide those five charts on mobile?", pl: "Dlaczego ukryliśmy te pięć wykresów na telefonie?" },
-      { speaker: "Designer", en: "If we showed them all at once, cognitive load would spike and users would drop off.", pl: "Gdybyśmy pokazali wszystkie naraz, obciążenie poznawcze by skoczyło i użytkownicy by uciekali." },
-    ],
-    checkQuestion: {
-      promptEn: "If we simplified the navigation, mobile users ___ complete lessons faster.",
-      options: ["would", "will be", "did"],
-      correctIndex: 0,
-      explanationPl: "2. tryb warunkowy (Second Conditional) do omawiania hipotez: If + Past Simple, ... would + czasownik.",
-    },
-    practiceTaskPl: "Uzasadnij uproszczenie ekranu mobilnego w 2 zdaniach (użyj 'cognitive load').",
-    sampleAnswerEn: "We moved secondary controls into a collapsible menu to lower cognitive load and keep primary lessons focused.",
-  },
-  {
-    id: "lesson-14-b2",
-    lessonNumber: 14,
-    level: "B2",
-    domain: "IT & Kodowanie",
-    titlePl: "Wydajność, profilowanie i usuwanie wąskich gardeł (bottleneck)",
-    durationMin: 15,
-    goalPl: "Opiszesz diagnozę problemu wydajnościowego oraz rozdzielenie modułów (decoupling).",
-    keyWords: [
-      { en: "bottleneck", phonetic: "/BO-tyl-nek/", pl: "wąskie gardło wydajności", exampleEn: "Uncompressed images were our biggest bottleneck." },
-      { en: "decouple", phonetic: "/di-KA-pyl/", pl: "rozdzielić zależności", exampleEn: "Decoupling state logic made testing straightforward." },
-      { en: "frame budget", phonetic: "/frejm BA-dżet/", pl: "budżet czasu klatki", exampleEn: "Dynamic shadows exceeded our 16ms frame budget." },
-    ],
-    dialogue: [
-      { speaker: "Tech Lead", en: "What caused the lag on older Android phones?", pl: "Co powodowało zacięcia na starszych Androidach?" },
-      { speaker: "Engineer", en: "Profiling revealed a rendering bottleneck; once we decoupled the audio loop, FPS stabilized.", pl: "Profilowanie ujawniło wąskie gardło w renderowaniu; po rozdzieleniu pętli audio FPS się ustabilizował." },
-    ],
-    checkQuestion: {
-      promptEn: "All heavy assets ___ lazily loaded after the initial screen renders.",
-      options: ["are", "is", "been"],
-      correctIndex: 0,
-      explanationPl: "Strona bierna w liczbie mnogiej ('All heavy assets'): are + Past Participle.",
-    },
-    practiceTaskPl: "Opisz zidentyfikowane wąskie gardło i sposób jego rozwiązania.",
-    sampleAnswerEn: "Profiling showed that synchronous API calls were our main bottleneck, so we decoupled them with async caching.",
-  },
-  {
-    id: "lesson-15-b2",
-    lessonNumber: 15,
-    level: "B2",
-    domain: "Biznes & Klient",
-    titlePl: "Utrzymanie powdrożeniowe, SLA i abonament (retainer)",
-    durationMin: 15,
-    goalPl: "Zaproponujesz klientowi stałą opiekę powdrożeniową i wyjaśnisz politykę rollbacku.",
-    keyWords: [
-      { en: "retainer", phonetic: "/ri-TEJ-ner/", pl: "stały miesięczny abonament", exampleEn: "We offer a monthly maintenance retainer after launch." },
-      { en: "rollback", phonetic: "/ROUL-bek/", pl: "cofnięcie wdrożenia", exampleEn: "Automated rollbacks protect uptime during releases." },
-      { en: "downtime", phonetic: "/DAUN-tajm/", pl: "przestój systemu", exampleEn: "Staging tests helped us avoid customer downtime." },
-    ],
-    dialogue: [
-      { speaker: "Client", en: "Who monitors the app after we launch?", pl: "Kto monitoruje aplikację po premierze?" },
-      { speaker: "Creator", en: "Our monthly retainer includes security updates, error tracking, and instant rollbacks to prevent downtime.", pl: "Nasz miesięczny abonament obejmuje aktualizacje bezpieczeństwa, monitoring błędów i szybkie cofnięcia, by uniknąć przestojów." },
-    ],
-    checkQuestion: {
-      promptEn: "The production outage ___ resolved within two minutes via automated rollback.",
-      options: ["was", "were", "has"],
-      correctIndex: 0,
-      explanationPl: "Strona bierna w Past Simple dla liczby pojedynczej ('outage'): was resolved.",
-    },
-    practiceTaskPl: "Zaproponuj klientowi miesięczny retainer w 2 profesjonalnych zdaniach.",
-    sampleAnswerEn: "After launch, I recommend a monthly retainer covering updates, monitoring, and instant rollbacks to eliminate downtime.",
-  },
-  {
-    id: "lesson-16-b2",
-    lessonNumber: 16,
-    level: "B2",
-    domain: "Kariera & CV",
-    titlePl: "Rozmowa rekrutacyjna: Case Study i kompromisy (trade-offs)",
-    durationMin: 15,
-    goalPl: "Opowiesz o swoim projekcie w formule Problem → Rozwiązanie → Wynik + świadome kompromisy.",
-    keyWords: [
-      { en: "trade-off", phonetic: "/TREJD-of/", pl: "świadomy kompromis", exampleEn: "We accepted a visual trade-off to cut load time by 50%." },
-      { en: "case study", phonetic: "/kejs STA-di/", pl: "studium przypadku", exampleEn: "Each portfolio case study highlights measurable impact." },
-      { en: "hallucination", phonetic: "/ha-lu-sy-NEJ-szyn/", pl: "halucynacja AI", exampleEn: "JSON schemas drastically lowered AI hallucinations." },
-    ],
-    dialogue: [
-      { speaker: "Recruiter", en: "Tell me about a tough technical trade-off you made recently.", pl: "Opowiedz o trudnym kompromisie technicznym, który ostatnio podjąłeś." },
-      { speaker: "Candidate", en: "To ship on time, we chose browser TTS as a fallback when cloud TTS hit rate limits, keeping UX uninterrupted.", pl: "Aby dowieźć na czas, wybraliśmy TTS przeglądarki jako fallback przy limitach API, utrzymując ciągłość UX." },
-    ],
-    checkQuestion: {
-      promptEn: "Explaining an architectural ___ shows senior-level engineering judgment.",
-      options: ["trade-off", "sprite sheet", "login button"],
-      correctIndex: 0,
-      explanationPl: "Świadomy kompromis między dwoma rozwiązaniami technicznymi to 'trade-off'.",
-    },
-    practiceTaskPl: "Napisz 1 punkt do CV w formule XYZ (co zrobiłeś, jak to zmierzyłeś, czym to osiągnąłeś).",
-    sampleAnswerEn: "Reduced mobile load time by 45% by compressing 3D assets and decoupling non-critical UI modules.",
-  },
-
-  // ==================== C1 (Lekcje 17–20) ====================
-  {
-    id: "lesson-17-c1",
-    lessonNumber: 17,
-    level: "C1",
-    domain: "IT & Kodowanie",
-    titlePl: "Zarządzanie długiem technicznym i prezentacja wyników (Inwersja)",
-    durationMin: 18,
-    goalPl: "Zastosujesz inwersję i słownictwo Senior/Lead w dyskusjach o architekturze.",
-    keyWords: [
-      { en: "mitigate technical debt", phonetic: "/MI-ti-gejt TEK-ni-kyl det/", pl: "ograniczać dług techniczny", exampleEn: "We dedicate 20% of sprint capacity to mitigate technical debt." },
-      { en: "fault tolerance", phonetic: "/folt TO-le-rens/", pl: "odporność na awarie", exampleEn: "Graceful fallbacks dramatically improve fault tolerance." },
-      { en: "deterministic output", phonetic: "/di-ter-mi-NI-stik AUT-put/", pl: "przewidywalny wynik", exampleEn: "Strict schemas enforce deterministic output in AI pipelines." },
-    ],
-    dialogue: [
-      { speaker: "CTO", en: "Was the refactor worth pausing new features for a week?", pl: "Czy refaktoryzacja była warta wstrzymania nowych funkcji na tydzień?" },
-      { speaker: "Staff Eng", en: "Absolutely. Not only did it mitigate technical debt, it also halved our bug triage time.", pl: "Zdecydowanie. Nie tylko ograniczyła dług techniczny, ale też skróciła czas triage'u błędów o połowę." },
-    ],
-    checkQuestion: {
-      promptEn: "Not only ___ the refactor improve latency, it also hardened fault tolerance.",
-      options: ["did", "was", "have"],
-      correctIndex: 0,
-      explanationPl: "Inwersja po 'Not only' na początku zdania w czasie przeszłym wymaga operatora 'did'.",
-    },
-    practiceTaskPl: "Napisz 1 zdanie z inwersją ('Not only did...') podsumowujące efekt Twojej optymalizacji.",
-    sampleAnswerEn: "Not only did enforcing strict schemas ensure deterministic output, it also cut debugging time in half.",
-  },
-  {
-    id: "lesson-18-c1",
-    lessonNumber: 18,
-    level: "C1",
-    domain: "Biznes & Klient",
-    titlePl: "Dyplomatyczne Code Review i uzgadnianie wizji interesariuszy",
-    durationMin: 18,
-    goalPl: "Wyrazisz konstruktywną krytykę bez defensywy, używając hedgingu C1.",
-    keyWords: [
-      { en: "stakeholder alignment", phonetic: "/STEJK-houl-der a-LAJN-ment/", pl: "spójność interesariuszy", exampleEn: "Interactive prototypes accelerate stakeholder alignment." },
-      { en: "frictionless onboarding", phonetic: "/FRIK-szyn-les ON-bor-ding/", pl: "bezproblemowe wdrożenie", exampleEn: "Frictionless onboarding doubled day-one retention." },
-      { en: "scalability standpoint", phonetic: "/skej-la-BI-li-ti STEND-pojnt/", pl: "z punktu widzenia skalowalności", exampleEn: "From a scalability standpoint, edge caching is preferable." },
-    ],
-    dialogue: [
-      { speaker: "Lead", en: "It might be worth caching the TTS audio locally to avoid redundant API spend.", pl: "Warto rozważyć lokalne cache'owanie audio TTS, żeby uniknąć zbędnych kosztów API." },
-      { speaker: "Dev", en: "Good point — from a scalability standpoint, that also makes replay instantaneous.", pl: "Słuszna uwaga — z punktu widzenia skalowalności to także przyspiesza powtórki." },
-    ],
-    checkQuestion: {
-      promptEn: "It might be worth ___ a fallback strategy before the launch.",
-      options: ["implementing", "implement", "implemented"],
-      correctIndex: 0,
-      explanationPl: "Po 'be worth' zawsze stawiamy czasownik z końcówką -ing (gerund): implementing.",
-    },
-    practiceTaskPl: "Napisz dyplomatyczną sugestię w Code Review zaczynającą się od 'It might be worth...'.",
-    sampleAnswerEn: "It might be worth extracting this validation logic into a shared module to ease future maintenance.",
-  },
-  {
-    id: "lesson-19-c1",
-    lessonNumber: 19,
-    level: "C1",
-    domain: "Bezpieczeństwo & DevOps",
-    titlePl: "Audyt bezpieczeństwa: powierzchnia ataku i odporność API",
-    durationMin: 18,
-    goalPl: "Omówisz ryzyka bezpieczeństwa aplikacji webowych na poziomie audytu technicznego.",
-    keyWords: [
-      { en: "attack surface", phonetic: "/a-TEK SER-fis/", pl: "powierzchnia ataku", exampleEn: "Removing legacy endpoints shrinks our attack surface." },
-      { en: "rate limiting", phonetic: "/rejt LI-mi-ting/", pl: "ograniczanie liczby zapytań", exampleEn: "Edge rate limiting protects Gemini quotas from abuse." },
-      { en: "least privilege", phonetic: "/list PRI-wi-lydż/", pl: "zasada najmniejszych uprawnień", exampleEn: "Scoped tokens enforce the principle of least privilege." },
-    ],
-    dialogue: [
-      { speaker: "SecOps", en: "How are we protecting our AI proxy from automated scraping?", pl: "Jak chronimy nasze proxy AI przed automatycznym nadużyciem?" },
-      { speaker: "Architect", en: "We apply edge rate limiting and scoped tokens to minimize both abuse and attack surface.", pl: "Stosujemy limity zapytań na edge'u i zawężone tokeny, aby zminimalizować nadużycia i powierzchnię ataku." },
-    ],
-    checkQuestion: {
-      promptEn: "Eliminating unused public endpoints directly reduces your ___.",
-      options: ["attack surface", "frame budget", "user flow"],
-      correctIndex: 0,
-      explanationPl: "Usunięcie nieużywanych endpointów zmniejsza liczbę potencjalnych wektorów ataku (attack surface).",
-    },
-    practiceTaskPl: "W 2 zdaniach opisz, jak ograniczyć powierzchnię ataku w aplikacji z API AI.",
-    sampleAnswerEn: "We route all AI requests through server-side edge functions and enforce strict rate limiting to shrink our attack surface.",
-  },
-  {
-    id: "lesson-20-c1",
-    lessonNumber: 20,
-    level: "C1",
-    domain: "Gamedev & 3D",
-    titlePl: "Generowanie proceduralne i przywództwo techniczne w CV",
-    durationMin: 18,
-    goalPl: "Opowiesz o skalowaniu produkcji gier i użyjesz mocnych czasowników liderstwa.",
-    keyWords: [
-      { en: "procedural generation", phonetic: "/pro-SI-dżu-ryl dże-ne-REJ-szyn/", pl: "generowanie proceduralne", exampleEn: "Procedural generation unlocked infinite replayability." },
-      { en: "spearhead", phonetic: "/SPIR-hed/", pl: "przewodzić / zainicjować", exampleEn: "I spearheaded our migration to Cloudflare Pages." },
-      { en: "cross-functional", phonetic: "/kros-FANK-szy-nyl/", pl: "międzyzespołowy", exampleEn: "She led cross-functional reviews with art and engineering." },
-    ],
-    dialogue: [
-      { speaker: "Director", en: "How did a two-person team ship twenty unique levels so fast?", pl: "Jak dwuosobowy zespół wydał dwadzieścia unikalnych poziomów tak szybko?" },
-      { speaker: "Lead", en: "I spearheaded a procedural generation pipeline that let designers iterate in minutes.", pl: "Zainicjowałem pipeline generowania proceduralnego, który pozwolił projektantom iterować w minuty." },
-    ],
-    checkQuestion: {
-      promptEn: "I ___ the cross-functional migration from legacy servers to edge functions.",
-      options: ["spearheaded", "hardcoded", "rolled back"],
-      correctIndex: 0,
-      explanationPl: "'Spearhead an initiative' to naturalny zwrot C1 na zainicjowanie i poprowadzenie kluczowego projektu.",
-    },
-    practiceTaskPl: "Napisz 1 mocne zdanie do CV zaczynające się od 'Spearheaded...'.",
-    sampleAnswerEn: "Spearheaded a modular AI asset pipeline that reduced 3D prototyping turnaround by 60%.",
-  },
-
-  // ==================== C2 (Lekcje 21–24) ====================
-  {
-    id: "lesson-21-c2",
-    lessonNumber: 21,
-    level: "C2",
-    domain: "Biznes & Klient",
-    titlePl: "Executive Pitch: De-risking roadmapy i asymetryczna dźwignia",
-    durationMin: 20,
-    goalPl: "Zbudujesz argumentację na poziomie założyciela / Principal dla inwestorów i zarządu.",
-    keyWords: [
-      { en: "asymmetric leverage", phonetic: "/ej-sy-ME-trik LE-wrydż/", pl: "asymetryczna dźwignia", exampleEn: "AI automation gives lean studios asymmetric leverage." },
-      { en: "de-risk the roadmap", phonetic: "/di-RISK de ROUD-mep/", pl: "zminimalizować ryzyko planu", exampleEn: "Shipping a vertical slice early de-risked our roadmap." },
-      { en: "unit economics", phonetic: "/JU-nit e-ko-NO-miks/", pl: "ekonomia jednostkowa", exampleEn: "Edge caching keeps our unit economics healthy at scale." },
-    ],
-    dialogue: [
-      { speaker: "Investor", en: "How can a three-person studio compete with established publishers?", pl: "Jak trzyosobowe studio może konkurować z dużymi wydawcami?" },
-      { speaker: "Founder", en: "What ultimately gives us asymmetric leverage is an AI-assisted pipeline that de-risks every milestone before heavy spend.", pl: "Tym, co ostatecznie daje nam asymetryczną dźwignię, jest pipeline wspierany AI, który minimalizuje ryzyko każdego etapu przed dużymi wydatkami." },
-    ],
-    checkQuestion: {
-      promptEn: "What ultimately differentiates our product ___ its disciplined architectural simplicity.",
-      options: ["is", "are", "being"],
-      correctIndex: 0,
-      explanationPl: "Zdanie rozszczepione (What-cleft) wymaga czasownika w liczbie pojedynczej: 'is'.",
-    },
-    practiceTaskPl: "Napisz 1 zdanie pitchowe ze strukturą 'What ultimately differentiates... is...'.",
-    sampleAnswerEn: "What ultimately de-risks our launch is validating core user loops with real learners in week one.",
-  },
-  {
-    id: "lesson-22-c2",
-    lessonNumber: 22,
-    level: "C2",
-    domain: "Bezpieczeństwo & DevOps",
-    titlePl: "Dokumenty RFC i formalny Subjunctive: Zero-Trust Posture",
-    durationMin: 20,
-    goalPl: "Sformułujesz rygorystyczne wymagania architektoniczne w formalnym rejestrze RFC.",
-    keyWords: [
-      { en: "zero-trust posture", phonetic: "/ZI-rou trast POS-czer/", pl: "architektura zero-trust", exampleEn: "Every edge route operates under a zero-trust posture." },
-      { en: "idempotent orchestration", phonetic: "/aj-dem-POU-tent or-ke-STREJ-szyn/", pl: "idempotentna orkiestracja", exampleEn: "Idempotent orchestration prevents duplicate billing." },
-      { en: "imperative", phonetic: "/im-PE-ra-tiw/", pl: "bezwzględnie konieczny", exampleEn: "It is imperative that every token expire automatically." },
-    ],
-    dialogue: [
-      { speaker: "Principal", en: "Our RFC requires that every worker validate signed payloads independently.", pl: "Nasze RFC wymaga, aby każdy Worker niezależnie walidował podpisane ładunki." },
-      { speaker: "Security", en: "Agreed — it is imperative that no internal hop assume implicit trust.", pl: "Zgoda — niezbędne jest, aby żaden wewnętrzny przeskok nie zakładał domyślnego zaufania." },
-    ],
-    checkQuestion: {
-      promptEn: "It is imperative that the gateway ___ all expired credentials immediately.",
-      options: ["reject", "rejects", "rejected"],
-      correctIndex: 0,
-      explanationPl: "W formalnym trybie łączącym (subjunctive) po 'It is imperative that' używamy czystego bezokolicznika (reject).",
-    },
-    practiceTaskPl: "Napisz 1 formalną regułę RFC z użyciem 'It is imperative that...'.",
-    sampleAnswerEn: "It is imperative that every API endpoint enforce strict schema validation under a zero-trust posture.",
-  },
-  {
-    id: "lesson-23-c2",
-    lessonNumber: 23,
-    level: "C2",
-    domain: "AI & Prompty",
-    titlePl: "Kalibracja systemów AI i ergonomiczne wzorce interfejsu",
-    durationMin: 20,
-    goalPl: "Precyzyjnie omówisz jakość agentów AI oraz niuanse projektowania produktów.",
-    keyWords: [
-      { en: "epistemic calibration", phonetic: "/e-pi-STE-mik ka-li-BREJ-szyn/", pl: "kalibracja pewności modelu", exampleEn: "Epistemic calibration stops agents from inventing sources." },
-      { en: "ergonomic affordance", phonetic: "/er-go-NO-mik a-FOR-dens/", pl: "intuicyjna podpowiedź użycia", exampleEn: "Subtle elevation cues provide instant ergonomic affordance." },
-      { en: "emergent gameplay", phonetic: "/i-MER-dżent GEJM-plej/", pl: "wyłaniająca się rozgrywka", exampleEn: "Simple interlocking rules create rich emergent gameplay." },
-    ],
-    dialogue: [
-      { speaker: "AI Lead", en: "Rather than forcing an answer, strong epistemic calibration teaches the tutor to ask clarifying questions.", pl: "Zamiast wymuszać odpowiedź, dobra kalibracja uczy tutora zadawać pytania doprecyzowujące." },
-      { speaker: "UX Principal", en: "And pairing that with clean ergonomic affordance keeps mobile study effortless.", pl: "A połączenie tego z intuicyjną podpowiedzią użycia sprawia, że nauka na telefonie jest bezwysiłkowa." },
-    ],
-    checkQuestion: {
-      promptEn: "Well-calibrated AI assistants acknowledge uncertainty rather than ___ citations.",
-      options: ["fabricating", "fabricate", "fabricated"],
-      correctIndex: 0,
-      explanationPl: "Równoległość struktury po 'rather than' wymaga formy -ing (lub dopasowanej do kontekstu): fabricating.",
-    },
-    practiceTaskPl: "Napisz 1 zdanie C2 o tym, jak poprawić niezawodność asystenta AI lub UX na telefonie.",
-    sampleAnswerEn: "Pairing strong epistemic calibration with clear ergonomic affordance builds lasting user trust.",
-  },
-  {
-    id: "lesson-24-c2",
-    lessonNumber: 24,
-    level: "C2",
-    domain: "Kariera & CV",
-    titlePl: "Pozycjonowanie Principal / Staff: Force Multiplier i wystąpienia",
-    durationMin: 20,
-    goalPl: "Zaprezentujesz wpływ organizacyjny i płynnie zmienisz rejestr między biznesem a technologią.",
-    keyWords: [
-      { en: "force multiplier", phonetic: "/fors MAL-ti-plaj-er/", pl: "mnożnik efektywności zespołu", exampleEn: "Unified design tokens acted as a force multiplier across squads." },
-      { en: "institutional knowledge", phonetic: "/in-sti-TJU-szy-nyl NO-lydż/", pl: "wiedza organizacyjna", exampleEn: "Clear RFCs preserve institutional knowledge as teams scale." },
-      { en: "executive positioning", phonetic: "/ig-ZE-kju-tiw po-ZI-szy-ning/", pl: "komunikacja na poziomie zarządu", exampleEn: "Executive positioning links technical choices to revenue." },
-    ],
-    dialogue: [
-      { speaker: "VP Eng", en: "What makes a Principal Engineer different from a strong Senior?", pl: "Co odróżnia Principal Engineera od świetnego Seniora?" },
-      { speaker: "Candidate", en: "It is acting as a force multiplier — codifying institutional knowledge so every squad ships faster with fewer regressions.", pl: "Działanie jako mnożnik efektywności — porządkowanie wiedzy organizacyjnej tak, by każdy zespół dowoził szybciej z mniejszą liczbą regresji." },
-    ],
-    checkQuestion: {
-      promptEn: "An engineer who elevates the productivity of four teams at once is a ___.",
-      options: ["force multiplier", "scope creep", "wireframe"],
-      correctIndex: 0,
-      explanationPl: "'Force multiplier' to idiomatyczne określenie osoby lub narzędzia zwielokrotniającego efektywność całego zespołu.",
-    },
-    practiceTaskPl: "Podsumuj w 2 zdaniach C2 swój największy wpływ na produkt lub zespół — gotowe na rozmowę lub LinkedIn.",
-    sampleAnswerEn: "By standardizing our AI workflows and design tokens, I acted as a force multiplier that accelerated delivery across web and mobile.",
-  },
+  ...buildLevelLessons("A1", 0, FLAGSHIP_BY_LEVEL.A1),
+  ...buildLevelLessons("A2", 1, FLAGSHIP_BY_LEVEL.A2),
+  ...buildLevelLessons("B1", 2, FLAGSHIP_BY_LEVEL.B1),
+  ...buildLevelLessons("B2", 3, FLAGSHIP_BY_LEVEL.B2),
+  ...buildLevelLessons("C1", 4, FLAGSHIP_BY_LEVEL.C1),
+  ...buildLevelLessons("C2", 5, FLAGSHIP_BY_LEVEL.C2),
 ];
