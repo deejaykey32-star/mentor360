@@ -13,8 +13,10 @@ import {
   Wand2,
   XCircle,
 } from "lucide-react";
+import { CEFR_LEVELS } from "../data/cefrCurriculum";
 import { SpeakButton } from "../hooks/useAiTts";
 import {
+  CefrLevel,
   EnglishReviewResult,
   EnglishTrack,
   PerspectiveKey,
@@ -27,6 +29,7 @@ type TrainerTab = "english" | "prompts" | "perspectives";
 
 interface TrainerWorkshopPaneProps {
   stage: StageLesson;
+  cefrLevel: CefrLevel;
   ytAnalysis: YouTubeTranscriptAnalysis | null;
   savedWordSet: Set<string>;
   onSaveVocab: (item: VocabItem, stageTitle: string) => void;
@@ -36,12 +39,14 @@ interface TrainerWorkshopPaneProps {
 
 export function TrainerWorkshopPane({
   stage,
+  cefrLevel,
   ytAnalysis,
   savedWordSet,
   onSaveVocab,
   onMarkStageCompleted,
   isStageCompleted,
 }: TrainerWorkshopPaneProps) {
+  const levelMeta = CEFR_LEVELS[cefrLevel];
   const [activeTab, setActiveTab] = useState<TrainerTab>("english");
   const [customTrack, setCustomTrack] = useState<EnglishTrack | null>(null);
   const [generatingExercises, setGeneratingExercises] = useState(false);
@@ -109,6 +114,7 @@ export function TrainerWorkshopPane({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           stageTitle: stage.title,
+          cefrLevel,
           existingVocab: activeTrack.vocabulary.map((v) => v.en),
         }),
       });
@@ -146,6 +152,7 @@ export function TrainerWorkshopPane({
           taskPrompt: activeTrack.activeTask.instructionPl,
           userDraft: userDraft.trim(),
           stageTitle: stage.title,
+          cefrLevel,
         }),
       });
       const data = await res.json();
@@ -276,7 +283,7 @@ export function TrainerWorkshopPane({
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>A. Słowniczek &amp; Ćwiczenia B1</span>
+              <span>A. Słowniczek &amp; Ćwiczenia {cefrLevel}</span>
             </button>
 
             <button
@@ -329,8 +336,8 @@ export function TrainerWorkshopPane({
                 <div>
                   <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                     {ytAnalysis
-                      ? `1. 10 najtrudniejszych słów B1 z filmu (${ytAnalysis.hardestWords.length})`
-                      : `1. Fiszki kluczowe B1 → B2 przed obejrzeniem (${activeVocabulary.length})`}
+                      ? `1. 10 najtrudniejszych słów ${cefrLevel} z filmu (${ytAnalysis.hardestWords.length})`
+                      : `1. Fiszki kluczowe ${cefrLevel} → ${levelMeta.nextLevel} przed obejrzeniem (${activeVocabulary.length})`}
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Odsłuchaj wymowę Lektora AI i zapisz słówka do swojego paska postępu B1→B2.
@@ -762,7 +769,7 @@ export function TrainerWorkshopPane({
                       ) : (
                         <>
                           <Send className="h-3.5 w-3.5" />
-                          <span>Popraw i ulepsz do B2</span>
+                          <span>Popraw i ulepsz do {levelMeta.nextLevel}</span>
                         </>
                       )}
                     </button>

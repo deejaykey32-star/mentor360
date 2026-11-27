@@ -1,3 +1,28 @@
+export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export type IndustryDomain =
+  | "IT & Kodowanie"
+  | "Gamedev & 3D"
+  | "UI/UX & Produkt"
+  | "Biznes & Klient"
+  | "AI & Prompty"
+  | "Bezpieczeństwo & DevOps"
+  | "Kariera & CV";
+
+export type AppSectionId =
+  | "dashboard"
+  | "cefr-course"
+  | "circle"
+  | "academy"
+  | "shadowing"
+  | "three-listen"
+  | "srs-review"
+  | "glossary"
+  | "grammar"
+  | "five-sentences"
+  | "courses"
+  | "mentor";
+
 export type PerspectiveKey = "dev" | "artist" | "business" | "recruiter";
 
 export interface PerspectiveDetail {
@@ -16,6 +41,8 @@ export interface VocabItem {
   contextPl: string;
   exampleEn: string;
   itGamedevUsage: string;
+  level?: CefrLevel;
+  domain?: IndustryDomain;
 }
 
 export interface TranscriptSegment {
@@ -119,6 +146,80 @@ export interface SavedVocabEntry {
   exampleEn: string;
   stageTitle: string;
   savedAt: string;
+  level?: CefrLevel;
+  domain?: IndustryDomain;
+}
+
+export interface CefrLevelMeta {
+  level: CefrLevel;
+  nextLevel: CefrLevel | "C2+";
+  titlePl: string;
+  subtitlePl: string;
+  weeksRange: string;
+  goalPl: string;
+  industryFocusPl: string;
+  recommendedRate: number;
+  badgeColor: string;
+}
+
+export interface CefrVocabEntry extends VocabItem {
+  level: CefrLevel;
+  domain: IndustryDomain;
+}
+
+export interface CefrGrammarLesson {
+  id: string;
+  level: CefrLevel;
+  titlePl: string;
+  patternEn: string;
+  explanationPl: string;
+  industryExamples: Array<{ en: string; pl: string }>;
+  quickCheck: {
+    promptEn: string;
+    options: string[];
+    correctIndex: number;
+    explanationPl: string;
+  };
+}
+
+export interface ShadowingPhrase {
+  id: string;
+  level: CefrLevel;
+  domain: IndustryDomain;
+  en: string;
+  pl: string;
+  stressHint: string;
+  contextPl: string;
+}
+
+export interface ThreeListenItem {
+  id: string;
+  level: CefrLevel;
+  domain: IndustryDomain;
+  titlePl: string;
+  speaker: string;
+  textEn: string;
+  textPl: string;
+  keyPhrases: Array<{ en: string; pl: string }>;
+  comprehensionQuestionPl: string;
+  comprehensionAnswerPl: string;
+  retellPromptPl: string;
+}
+
+export interface CircleStepDef {
+  id: "review" | "listen" | "vocab" | "speak" | "real" | "reflect";
+  minutes: number;
+  titlePl: string;
+  descPl: string;
+  targetSection: AppSectionId;
+}
+
+export interface SrsCardProgress {
+  wordId: string;
+  box: number; // 1..5 Leitner box
+  nextReviewDate: string; // YYYY-MM-DD
+  correctCount: number;
+  wrongCount: number;
 }
 
 export interface YouTubeClozeExercise {

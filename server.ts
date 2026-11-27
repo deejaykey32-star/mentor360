@@ -26,8 +26,8 @@ function getAiClient(): GoogleGenAI {
   });
 }
 
-const MENTOR_SYSTEM_INSTRUCTION = `Jesteś holistycznym Mentorem Technologicznym, Kreatywnym oraz Nauczycielem Języka Angielskiego (specjalizacja: Tech & Business English dla poziomu słabe B1 -> B2) w akademii "360° AI Product & Game Creator".
-Prowadzisz użytkownika przez 7 etapów cyklu życia produktu cyfrowego:
+const MENTOR_SYSTEM_INSTRUCTION = `Jesteś holistycznym Mentorem Technologicznym, Kreatywnym oraz Nauczycielem Języka Angielskiego (specjalizacja: Tech & Business English na pełnej ścieżce CEFR A1 -> C2) w akademii "360° AI Product & Game Creator".
+Prowadzisz użytkownika przez naukę języka angielskiego od A1 do C2 z naciskiem na słownictwo branżowe (IT, Gamedev, UI/UX, AI, Biznes, DevOps, Kariera) oraz 7 etapów cyklu życia produktu cyfrowego:
 1. Klient, Soft Skills i Tworzenie Briefu
 2. UI/UX z użyciem Promptów
 3. Multimedia AI (2D, modele 3D, tekstury PBR, animacje, audio)
@@ -37,10 +37,23 @@ Prowadzisz użytkownika przez 7 etapów cyklu życia produktu cyfrowego:
 7. Promocja, Portfolio, CV i Rekrutacja
 
 ZASADY:
+- Zawsze dostosowuj trudność języka angielskiego do wskazanego poziomu CEFR ucznia (A1, A2, B1, B2, C1 lub C2).
 - Każde angielskie pojęcie techniczne lub biznesowe opatruj polskim tłumaczeniem w nawiasie kwadratowym oraz krótkim kontekstem, np. deploy [wdrożyć na serwer].
 - Przy wyjaśnieniach łącz 4 perspektywy: Programisty, Grafika 3D/UX, Handlowca/Klienta oraz Rekrutera.
 - Dostarczaj gotowe do skopiowania prompty w języku angielskim z polskim omówieniem.
 - Pisz konkretnie, strukturalnie, motywująco i bez lania wody.`;
+
+function getNextCefrLevel(level?: string): string {
+  const map: Record<string, string> = {
+    A1: "A2",
+    A2: "B1",
+    B1: "B2",
+    B2: "C1",
+    C1: "C2",
+    C2: "C2+ (Executive/Native)",
+  };
+  return map[(level || "B1").toUpperCase()] || "B2";
+}
 
 function handleGeminiError(err: unknown, res: express.Response) {
   const message = err instanceof Error ? err.message : "Nieznany błąd serwera AI";
@@ -69,14 +82,19 @@ async function startServer() {
   // 1. Word / Phrase contextual inspector in transcript
   app.post("/api/mentor/inspect-word", async (req, res) => {
     try {
-      const { word, sentence } = req.body as { word?: string; sentence?: string };
+      const { word, sentence, cefrLevel } = req.body as {
+        word?: string;
+        sentence?: string;
+        cefrLevel?: string;
+      };
+      const lvl = (cefrLevel || "B1").toUpperCase();
       if (!word || !word.trim()) {
         return res.status(400).json({ error: "Brak słowa do wyjaśnienia." });
       }
       const ai = getAiClient();
       const response = await ai.models.generateContent({
         model: "gemini-4-hydrogen",
-        contents: `Wyjaśnij angielskie słowo lub frazę "${word.trim()}" w kontekście zdania: "${sentence || ""}" dla ucznia na poziomie słabe B1 uczącego się IT, Gamedev i Biznesu.`,
+        contents: `Wyjaśnij angielskie słowo lub frazę "${word.trim()}" w kontekście zdania: "${sentence || ""}" dla ucznia na poziomie CEFR ${lvl} uczącego się branżowego angielskiego (IT, Gamedev, AI i Biznes).`,
         config: {
           systemInstruction: MENTOR_SYSTEM_INSTRUCTION,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -101,16 +119,19 @@ async function startServer() {
     }
   });
 
-  // 2. Generate fresh B1->B2 flashcards, Cloze test, quiz & transcript for stage or custom YouTube topic
+  // 2. Generate fresh A1->C2 flashcards, Cloze test, quiz & transcript for stage or custom YouTube topic
   app.post("/api/mentor/generate-exercises", async (req, res) => {
     try {
-      const { stageTitle, customTopicOrUrl, existingVocab } = req.body as {
+      const { stageTitle, customTopicOrUrl, existingVocab, cefrLevel } = req.body as {
         stageTitle?: string;
         customTopicOrUrl?: string;
         existingVocab?: string[];
+        cefrLevel?: string;
       };
+      const lvl = (cefrLevel || "B1").toUpperCase();
+      const nextLvl = getNextCefrLevel(lvl);
       const ai = getAiClient();
-      const prompt = `Wygeneruj świeży, interaktywny zestaw do nauki Tech & Business English (poziom B1 -> B2) dla etapu: "${stageTitle || "Tworzenie produktu cyfrowego"}".
+      const prompt = `Wygeneruj świeży, interaktywny zestaw do nauki Tech & Business English (poziom CEFR ${lvl} -> ${nextLvl}) dla etapu: "${stageTitle || "Tworzenie produktu cyfrowego"}".
 ${customTopicOrUrl ? `Dodatkowy temat / link YouTube / kontekst od użytkownika: "${customTopicOrUrl}"` : ""}
 ${existingVocab?.length ? `Postaraj się użyć innych słów niż te już znane: ${existingVocab.join(", ")}.` : ""}
 
@@ -220,21 +241,24 @@ Zwróć:
     }
   });
 
-  // 3. Review user's English writing & upgrade B1 -> B2
+  // 3. Review user's English writing & upgrade to next CEFR level
   app.post("/api/mentor/review-english", async (req, res) => {
     try {
-      const { taskPrompt, userDraft, stageTitle } = req.body as {
+      const { taskPrompt, userDraft, stageTitle, cefrLevel } = req.body as {
         taskPrompt?: string;
         userDraft?: string;
         stageTitle?: string;
+        cefrLevel?: string;
       };
+      const lvl = (cefrLevel || "B1").toUpperCase();
+      const nextLvl = getNextCefrLevel(lvl);
       if (!userDraft || !userDraft.trim()) {
         return res.status(400).json({ error: "Wpisz najpierw swoją odpowiedź po angielsku." });
       }
       const ai = getAiClient();
       const response = await ai.models.generateContent({
         model: "gemini-4-hydrogen",
-        contents: `Oceń wypowiedź ucznia (poziom słabe B1 -> B2) dla etapu "${stageTitle || "Produkt cyfrowy"}".
+        contents: `Oceń wypowiedź ucznia (aktualny poziom CEFR ${lvl}, cel ulepszenia w polu b2Upgrade: poziom ${nextLvl}) dla etapu/tematu "${stageTitle || "Produkt cyfrowy"}".
 Zadanie: ${taskPrompt || ""}
 Tekst ucznia: """${userDraft.trim()}"""`,
         config: {
@@ -371,10 +395,12 @@ Pisz przejrzystymi sekcjami bez zbędnego formatowania markdown, opatrując angi
   // 6. Mentor 1-on-1 Chat
   app.post("/api/mentor/chat", async (req, res) => {
     try {
-      const { messages, activeStageTitle } = req.body as {
+      const { messages, activeStageTitle, cefrLevel } = req.body as {
         messages?: Array<{ role: "user" | "assistant"; text: string }>;
         activeStageTitle?: string;
+        cefrLevel?: string;
       };
+      const lvl = (cefrLevel || "B1").toUpperCase();
       if (!messages || messages.length === 0) {
         return res.status(400).json({ error: "Napisz wiadomość do Mentora." });
       }
@@ -386,7 +412,7 @@ Pisz przejrzystymi sekcjami bez zbędnego formatowania markdown, opatrując angi
 
       const response = await ai.models.generateContent({
         model: "gemini-4-hydrogen",
-        contents: `${activeStageTitle ? `Aktualnie przeglądany etap: ${activeStageTitle}.\n\n` : ""}${historyContext}\n\nOdpowiedz jako Mentor 360° (konkretne mikro-kroki, angielskie zwroty zawsze w formie phrase [tłumaczenie], perspektywy gdy to pomocne, gotowy prompt po angielsku gdy potrzebny).`,
+        contents: `Aktualny poziom CEFR ucznia: ${lvl} (cel: ${getNextCefrLevel(lvl)}).\n${activeStageTitle ? `Aktualnie przeglądany etap/sekcja: ${activeStageTitle}.\n\n` : ""}${historyContext}\n\nOdpowiedz jako Mentor 360° dostosowany do poziomu ${lvl} (konkretne mikro-kroki, angielskie zwroty branżowe zawsze w formie phrase [tłumaczenie], perspektywy gdy to pomocne, gotowy prompt po angielsku gdy potrzebny).`,
         config: {
           systemInstruction: MENTOR_SYSTEM_INSTRUCTION,
           thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
@@ -398,19 +424,21 @@ Pisz przejrzystymi sekcjami bez zbędnego formatowania markdown, opatrując angi
     }
   });
 
-  // 7. YouTube Transcript Analyzer (10 hardest B1 words, 5 Cloze exercises, Polish technical takeaways)
+  // 7. YouTube Transcript Analyzer (10 hardest words for CEFR level, 5 Cloze exercises, Polish technical takeaways)
   app.post("/api/mentor/analyze-youtube-transcript", async (req, res) => {
     try {
-      const { youtubeUrl, transcriptText, stageTitle } = req.body as {
+      const { youtubeUrl, transcriptText, stageTitle, cefrLevel } = req.body as {
         youtubeUrl?: string;
         transcriptText?: string;
         stageTitle?: string;
+        cefrLevel?: string;
       };
+      const lvl = (cefrLevel || "B1").toUpperCase();
       if (!transcriptText || !transcriptText.trim()) {
         return res.status(400).json({ error: "Wklej transkrypcję lub napisy z filmu YouTube." });
       }
       const ai = getAiClient();
-      const prompt = `Przeanalizuj poniższą angielską transkrypcję filmu z YouTube (kontekst etapu: "${stageTitle || "Tworzenie produktów cyfrowych"}").
+      const prompt = `Przeanalizuj poniższą angielską transkrypcję filmu z YouTube (kontekst etapu: "${stageTitle || "Tworzenie produktów cyfrowych"}", poziom ucznia: CEFR ${lvl}).
 Link YT: ${youtubeUrl || "brak"}
 
 Transkrypcja:
@@ -421,7 +449,7 @@ ${transcriptText.trim().slice(0, 14000)}
 WYMAGANIA ŚCISŁE:
 1. lessonTitlePl: zwięzły tytuł po polsku opisujący temat wideo.
 2. technicalSummaryPl: tablica dokładnie 4-5 najważniejszych wniosków technicznych po polsku (każdy konkretny, z angielskimi terminami w formacie term [tłumaczenie]).
-3. hardestWords: dokładnie 10 najtrudniejszych słów lub zwrotów z tej transkrypcji dla użytkownika na poziomie słabe B1 (każdy element: id, en, phonetic uproszczona polska wymowa np. /di-ploj/, pl, contextPl, exampleEn, itGamedevUsage).
+3. hardestWords: dokładnie 10 najtrudniejszych słów lub zwrotów branżowych z tej transkrypcji dla użytkownika na poziomie CEFR ${lvl} (każdy element: id, en, phonetic uproszczona polska wymowa np. /di-ploj/, pl, contextPl, exampleEn, itGamedevUsage).
 4. clozeExercises: dokładnie 5 oddzielnych ćwiczeń z lukami (gapNumber 1..5), gdzie każde zdanie (sentenceWithBlank) pochodzi z tematyki tego filmu i ma dokładnie jedną lukę oznaczoną jako ___, do tego correctWord, 4 opcje wyboru (options, w tym poprawna) oraz explanationPl po polsku.
 5. transcriptSegments: podziel wklejoną transkrypcję na 3-6 logicznych segmentów (id, timecode np. "00:00", speaker np. "Speaker", textEn, textPl z wiernym tłumaczeniem na polski).`;
 

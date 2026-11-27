@@ -20,6 +20,7 @@ import {
 } from "../data/youtubeCourses";
 import { SpeakButton } from "../hooks/useAiTts";
 import {
+  CefrLevel,
   StageLesson,
   TranscriptSegment,
   VocabItem,
@@ -61,6 +62,7 @@ interface InspectedWordData {
 
 interface VideoTranscriptPaneProps {
   stage: StageLesson;
+  cefrLevel: CefrLevel;
   ytAnalysis: YouTubeTranscriptAnalysis | null;
   onApplyYtAnalysis: (analysis: YouTubeTranscriptAnalysis | null) => void;
   onSaveVocab: (item: VocabItem, stageTitle: string) => void;
@@ -73,6 +75,7 @@ const SAMPLE_YT_TRANSCRIPT = `When building a cross-platform game or SaaS produc
 
 export function VideoTranscriptPane({
   stage,
+  cefrLevel,
   ytAnalysis,
   onApplyYtAnalysis,
   onSaveVocab,
@@ -195,7 +198,7 @@ export function VideoTranscriptPane({
       const res = await fetch("/api/mentor/inspect-word", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ word: clean, sentence }),
+        body: JSON.stringify({ word: clean, sentence, cefrLevel }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -226,6 +229,7 @@ export function VideoTranscriptPane({
           youtubeUrl: youtubeUrlInput.trim(),
           transcriptText: transcriptInput.trim(),
           stageTitle: stage.title,
+          cefrLevel,
         }),
       });
       const data = await res.json();

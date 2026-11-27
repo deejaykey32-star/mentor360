@@ -1,25 +1,28 @@
 import React, { useState } from "react";
 import { Loader2, MessageSquare, Send, Trash2 } from "lucide-react";
 import { SpeakButton } from "../hooks/useAiTts";
-import { ChatMessage } from "../types/mentor";
+import { CEFR_LEVELS } from "../data/cefrCurriculum";
+import { CefrLevel, ChatMessage } from "../types/mentor";
 
 interface MentorChatViewProps {
   activeStageTitle: string;
+  cefrLevel: CefrLevel;
 }
 
 const QUICK_STARTERS = [
-  "Rozpisz mój pomysł na aplikację z 4 perspektyw (Dev, 3D/UX, Klient, CV) + podaj słówka B1.",
-  "Przetłumacz i popraw moją wiadomość do klienta o przesunięciu terminu na poziomie B2.",
-  "Jak zabezpieczyć klucze Gemini API na GitHubie i w Express, żeby nie wyciekły?",
+  "Przeprowadź ze mną krótki dialog z zagranicznym klientem na moim poziomie CEFR — zacznij od 1 pytania.",
+  "Popraw i ulepsz moją wiadomość do klienta o przesunięciu terminu na wyższy poziom.",
+  "Rozpisz mój pomysł na aplikację z 4 perspektyw (Dev, 3D/UX, Klient, CV) + podaj słówka branżowe.",
   "Przeprowadź ze mną próbną rozmowę rekrutacyjną po angielsku — zadaj 1 pytanie.",
 ];
 
-export function MentorChatView({ activeStageTitle }: MentorChatViewProps) {
+export function MentorChatView({ activeStageTitle, cefrLevel }: MentorChatViewProps) {
+  const levelMeta = CEFR_LEVELS[cefrLevel];
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome-mentor",
       role: "assistant",
-      text: "Cześć! Jestem Twoim Mentorem 360° (Technologia, UI/UX, Multimedia AI, Biznes i Tech English B1→B2). Napisz nad czym pracujesz lub wklej angielskie zdanie do poprawy. Każdą frazę angielską od razu wytłumaczę w nawiasie kwadratowym, a każdą odpowiedź możesz odsłuchać przez Lektora AI.",
+      text: `Cześć! Jestem Twoim Mentorem 360° (Tech & Business English A1→C2, Twój aktywny poziom: ${cefrLevel} → ${levelMeta.nextLevel}). Napisz nad czym pracujesz lub wklej angielskie zdanie do poprawy. Każdą frazę branżową od razu wytłumaczę w nawiasie kwadratowym, a każdą odpowiedź możesz odsłuchać przez Lektora AI.`,
       timestamp: new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }),
     },
   ]);
@@ -51,6 +54,7 @@ export function MentorChatView({ activeStageTitle }: MentorChatViewProps) {
         body: JSON.stringify({
           messages: nextMessages.map((m) => ({ role: m.role, text: m.text })),
           activeStageTitle,
+          cefrLevel,
         }),
       });
       const data = await res.json();
@@ -84,8 +88,8 @@ export function MentorChatView({ activeStageTitle }: MentorChatViewProps) {
           <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
             Kontekst: {activeStageTitle}
           </p>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-            Mentor AI 1-na-1 (Tech, Kreatywność i Angielski B1→B2)
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
+            Mentor AI 1-na-1 (Angielski Branżowy {cefrLevel} → {levelMeta.nextLevel})
           </h1>
         </div>
 
