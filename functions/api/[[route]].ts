@@ -1,12 +1,5 @@
 interface AiBinding {
-  run: (
-    model: string,
-    input: {
-      messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
-      max_tokens?: number;
-      temperature?: number;
-    }
-  ) => Promise<unknown>;
+  run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
 }
 
 interface Env {
@@ -404,12 +397,133 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       return jsonResponse(extractJsonObject(raw));
     }
 
-    // 8. TTS: Free browser Web Speech API fallback (zero API keys needed)
+    // 8. Free Neural Text-to-Speech (Cloudflare Workers AI Aura/MeloTTS + free MP3 fallback)
     if (path === "/api/mentor/tts") {
+      const { text, lang, voice } = body as {
+        text?: string;
+        lang?: "pl" | "en" | "auto";
+        voice?: "Kore" | "Puck" | "Zephyr" | "Charon" | "Fenrir";
+      };
+      if (!text || !text.trim()) {
+        return jsonResponse({ error: "Brak tekstu do odczytania." }, 400);
+      }
+
+      const cleanText = text.trim().replace(/\s+/g, " ").slice(0, 600);
+      const isPolish =
+        lang === "pl" ||
+        (lang !== "en" && /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(cleanText));
+
+      const toBase64 = (bytes: Uint8Array): string => {
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      };
+
+      // A) Cloudflare Workers AI Neural TTS for English (@cf/deepgram/aura-1 & @cf/myshell-ai/melotts)
+      if (!isPolish && env.AI && typeof env.AI.run === "function") {
+        const speakerMap: Record<string, string> = {
+          Kore: "asteria",
+          Puck: "orion",
+          Zephyr: "luna",
+          Charon: "arcas",
+          Fenrir: "helios",
+        };
+        const speaker = speakerMap[voice || "Kore"] || "asteria";
+
+        try {
+          const auraRes = await env.AI.run("@cf/deepgram/aura-1", {
+            text: cleanText,
+            speaker,
+          });
+          if (auraRes instanceof ReadableStream) {
+            const buf = new Uint8Array(await new Response(auraRes).arrayBuffer());
+            if (buf.byteLength > 200) {
+              return jsonResponse({
+                audioBase64: toBase64(buf),
+                mimeType: "audio/mpeg",
+                provider: "cloudflare-aura-1",
+              });
+            }
+          } else if (auraRes instanceof ArrayBuffer && auraRes.byteLength > 200) {
+            return jsonResponse({
+              audioBase64: toBase64(new Uint8Array(auraRes)),
+              mimeType: "audio/mpeg",
+              provider: "cloudflare-aura-1",
+            });
+          } else if (
+            typeof auraRes === "object" &&
+            auraRes !== null &&
+            "audio" in auraRes &&
+            typeof (auraRes as { audio?: unknown }).audio === "string"
+          ) {
+            return jsonResponse({
+              audioBase64: (auraRes as { audio: string }).audio,
+              mimeType: "audio/mpeg",
+              provider: "cloudflare-aura-1",
+            });
+          }
+        } catch (auraErr) {
+          console.error("Cloudflare Aura-1 TTS error:", auraErr);
+        }
+
+        try {
+          const meloRes = (await env.AI.run("@cf/myshell-ai/melotts", {
+            prompt: cleanText,
+            lang: "en",
+          })) as { audio?: string } | ReadableStream | ArrayBuffer;
+          if (typeof meloRes === "object" && meloRes !== null && "audio" in meloRes && meloRes.audio) {
+            return jsonResponse({
+              audioBase64: meloRes.audio,
+              mimeType: "audio/mpeg",
+              provider: "cloudflare-melotts",
+            });
+          }
+          if (meloRes instanceof ReadableStream) {
+            const buf = new Uint8Array(await new Response(meloRes).arrayBuffer());
+            if (buf.byteLength > 200) {
+              return jsonResponse({
+                audioBase64: toBase64(buf),
+                mimeType: "audio/mpeg",
+                provider: "cloudflare-melotts",
+              });
+            }
+          }
+        } catch (meloErr) {
+          console.error("Cloudflare MeloTTS error:", meloErr);
+        }
+      }
+
+      // B) Free server-side MP3 TTS fallback (works for both Polish & English on all mobile/WebView browsers)
+      try {
+        const tl = isPolish ? "pl" : "en";
+        const snippet = cleanText.slice(0, 195);
+        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${tl}&q=${encodeURIComponent(snippet)}`;
+        const res = await fetch(ttsUrl, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          },
+        });
+        if (res.ok) {
+          const buf = new Uint8Array(await res.arrayBuffer());
+          if (buf.byteLength > 200) {
+            return jsonResponse({
+              audioBase64: toBase64(buf),
+              mimeType: "audio/mpeg",
+              provider: "free-mp3-tts",
+            });
+          }
+        }
+      } catch (gErr) {
+        console.error("Free MP3 TTS fallback error:", gErr);
+      }
+
       return jsonResponse(
         {
           fallback: "browser-tts",
-          error: "Używam darmowego lektora przeglądarki (Web Speech API).",
+          error: "Używam wbudowanego lektora przeglądarki.",
         },
         503
       );

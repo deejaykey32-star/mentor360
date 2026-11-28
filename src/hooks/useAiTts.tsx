@@ -17,6 +17,16 @@ interface TtsContextValue {
 
 const TtsContext = createContext<TtsContextValue | null>(null);
 
+function base64ToBlobUrl(base64: string, mimeType: string): string {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const blob = new Blob([bytes], { type: mimeType });
+  return URL.createObjectURL(blob);
+}
+
 export function AiTtsProvider({ children }: { children: React.ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -25,7 +35,7 @@ export function AiTtsProvider({ children }: { children: React.ReactNode }) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const cacheRef = useRef<Map<string, string>>(new Map());
+  const cacheRef = useRef<Map<string, { url: string }>>(new Map());
   const requestSeqRef = useRef<number>(0);
 
   const stop = useCallback(() => {
@@ -33,7 +43,6 @@ export function AiTtsProvider({ children }: { children: React.ReactNode }) {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
-      audioRef.current = null;
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -48,14 +57,28 @@ export function AiTtsProvider({ children }: { children: React.ReactNode }) {
         setErrorMsg("Przeglądarka nie obsługuje syntezy mowy.");
         return;
       }
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      synth.resume();
+
+      const isPl = lang === "pl" || (lang === "auto" && /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text));
+      const targetPrefix = isPl ? "pl" : "en";
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang === "en" ? "en-US" : "pl-PL";
+      utterance.lang = isPl ? "pl-PL" : "en-US";
       utterance.rate = playbackRate;
+
+      const voices = synth.getVoices();
+      const matched =
+        voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix) && v.localService) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix));
+      if (matched) {
+        utterance.voice = matched;
+      }
+
       utterance.onend = () => setActiveId(null);
       utterance.onerror = () => setActiveId(null);
       setActiveId(id);
-      window.speechSynthesis.speak(utterance);
+      synth.speak(utterance);
     },
     [playbackRate]
   );
@@ -75,10 +98,16 @@ export function AiTtsProvider({ children }: { children: React.ReactNode }) {
       setErrorMsg(null);
       setLoadingId(id);
 
-      const cacheKey = `${voice}::${lang}::${clean.slice(0, 2200)}`;
+      // Reuse a single Audio element created/unlocked synchronously inside the tap gesture (crucial on mobile/WebView)
+      if (!audioRef.current) {
+        audioRef.current = new Audio();
+      }
+      const audio = audioRef.current;
+
+      const cacheKey = `${voice}::${lang}::${clean.slice(0, 600)}`;
       try {
-        let base64 = cacheRef.current.get(cacheKey);
-        if (!base64) {
+        let blobUrl = cacheRef.current.get(cacheKey)?.url;
+        if (!blobUrl) {
           const res = await fetch("/api/mentor/tts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -87,30 +116,27 @@ export function AiTtsProvider({ children }: { children: React.ReactNode }) {
           if (!res.ok) {
             throw new Error("TTS API error");
           }
-          const data = (await res.json()) as { audioBase64?: string };
+          const data = (await res.json()) as { audioBase64?: string; mimeType?: string };
           if (!data.audioBase64) {
             throw new Error("Brak audio");
           }
-          base64 = data.audioBase64;
-          cacheRef.current.set(cacheKey, base64);
+          blobUrl = base64ToBlobUrl(data.audioBase64, data.mimeType || "audio/mpeg");
+          cacheRef.current.set(cacheKey, { url: blobUrl });
         }
 
         if (requestSeqRef.current !== seq) return;
 
-        const audio = new Audio(`data:audio/wav;base64,${base64}`);
+        audio.src = blobUrl;
         audio.playbackRate = playbackRate;
-        audioRef.current = audio;
-
         audio.onended = () => {
-          if (audioRef.current === audio) {
+          if (requestSeqRef.current === seq) {
             setActiveId(null);
-            audioRef.current = null;
           }
         };
         audio.onerror = () => {
-          if (audioRef.current === audio) {
+          if (requestSeqRef.current === seq) {
             setActiveId(null);
-            audioRef.current = null;
+            fallbackBrowserSpeak(id, clean, lang);
           }
         };
 
